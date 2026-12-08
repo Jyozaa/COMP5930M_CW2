@@ -1,0 +1,2 @@
+# Optional PDF rendering and document verification
+pymupdf>=1.24

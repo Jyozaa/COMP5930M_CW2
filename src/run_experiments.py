@@ -64,6 +64,9 @@ def run():
                      if r['converged'] else None,
                      max_final_residual=max(hist[-1] for hist in r['residuals']),
                      last_residual=r['residuals'][-1][-1],
+                     initial_residual=r['residuals'][0][0],
+                     first_update_residual=r['residuals'][0][1],
+                     failed_time=r['failed_step']*.01 if r['failed_step'] else None,
                      min_value=float(r['sols'].min()),
                      max_value=float(r['sols'].max()))
         summary['newton'][name] = entry
@@ -126,6 +129,9 @@ def run():
         i, j = np.unravel_index(np.argmax(u), u.shape)
         summary['cg'][name] = dict(mux=mux, muy=1., h=.05, n=r['n'],
                                   interior_unknowns=r['b'].size,
+                                  total_nodes=r['n']**2,
+                                  boundary_nodes=r['n']**2-r['b'].size,
+                                  maxiter=10*r['b'].size,
                                   source_nodes=int(r['b'].sum()),
                                   rtol=0., atol=1e-6, info=int(r['info']),
                                   iterations=r['iterations'],
@@ -165,13 +171,20 @@ def run():
     fig.subplots_adjust(left=0, right=.85, bottom=.02, top=.92)
     save_figure(fig, 'diffusion_isotropic')
 
-    fig = plt.figure(figsize=(10.2, 4.3))
-    axes = [fig.add_axes([left, .10, .38, .78], projection='3d')
-            for left in [0., .48]]
+    fig = plt.figure(figsize=(6.6, 8.2))
+    axes = [fig.add_axes([.02, bottom, .76, .45], projection='3d')
+            for bottom in [.52, .03]]
     for ax, r, mux in zip(axes, cg_runs[1:], [.1, .01]):
         surf = surface(ax, r, mux, vmax)
-    cax = fig.add_axes([.93, .24, .018, .51])
-    fig.colorbar(surf, cax=cax, label=r'$u(x,y)$')
+        ax.set_xlabel(r'$x$', fontsize=12)
+        ax.set_ylabel(r'$y$', fontsize=12)
+        ax.set_zlabel(r'$u(x,y)$', fontsize=12, labelpad=8)
+        ax.tick_params(labelsize=11)
+        ax.set_title(rf'$\mu_x={mux:g},\ \mu_y=1$', fontsize=13, pad=6)
+    cax = fig.add_axes([.88, .20, .025, .60])
+    colorbar = fig.colorbar(surf, cax=cax)
+    colorbar.set_label(r'$u(x,y)$', fontsize=12)
+    colorbar.ax.tick_params(labelsize=11)
     save_figure(fig, 'diffusion_anisotropic')
 
     fig, ax = plt.subplots(figsize=(6.4, 3.2), layout='constrained')
@@ -184,23 +197,14 @@ def run():
     ax.legend()
     save_figure(fig, 'cg_residuals')
     write_json(RESULTS / 'summary.json', summary)
-    macros = []
-    for prefix, entries in [('N', summary['newton']), ('C', summary['cg'])]:
-        for name, record in entries.items():
-            for key, value in record.items():
-                if isinstance(value, (int, float)) and not isinstance(value, bool):
-                    # csname permits descriptive names containing underscores/digits.
-                    formatted = str(value) if isinstance(value, int) else f'{value:.8g}'
-                    macros.append(r'\expandafter\def\csname '+prefix+name+key+
-                                  r'\endcsname{'+formatted+'}')
-                    if isinstance(value, float):
-                        macros.append(r'\expandafter\def\csname '+prefix+name+key+
-                                      r'six\endcsname{'+f'{value:.6f}'+'}')
-                        mantissa, exponent = f'{value:.2e}'.split('e')
-                        scientific = mantissa+r'\times10^{'+str(int(exponent))+'}'
-                        macros.append(r'\expandafter\def\csname '+prefix+name+key+
-                                      r'sci\endcsname{'+scientific+'}')
-    (ROOT/'answers'/'sections'/'numbers.tex').write_text('\n'.join(macros)+'\n')
+    # Tie the saved numerical inputs and figures to this execution.
+    import hashlib
+    artifacts = list(RESULTS.glob('*.npz')) + list(RESULTS.glob('*_history.json'))
+    artifacts += list(RESULTS.glob('*_steps.csv')) + list(RESULTS.glob('*_cg.csv'))
+    artifacts += [RESULTS/'summary.json'] + list(FIGURES.glob('*.pdf'))
+    write_json(RESULTS/'experiment_artifacts.json', {
+        str(path.relative_to(ROOT)): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(artifacts)})
 
 
 if __name__ == '__main__':

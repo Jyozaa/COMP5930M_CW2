@@ -1,0 +1,1602 @@
+{
+  "Nup100m": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Nup100h": {
+    "value": 0.010101010101010102,
+    "plain": "0.01010101",
+    "six": "0.010101",
+    "two": "0.01",
+    "four": "0.0101",
+    "sci": "1.01\\times10^{-2}"
+  },
+  "Nup100nu": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup100dt": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup100T_requested": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Nup100tol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Nup100maxk": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Nup100fd_increment": {
+    "value": 1e-07,
+    "plain": "1e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-7}"
+  },
+  "Nup100completed_steps": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Nup100total_updates": {
+    "value": 301,
+    "plain": "301",
+    "six": "301.000000",
+    "two": "301.00",
+    "four": "301.0000",
+    "sci": "3.01\\times10^{2}"
+  },
+  "Nup100min_updates": {
+    "value": 3,
+    "plain": "3",
+    "six": "3.000000",
+    "two": "3.00",
+    "four": "3.0000",
+    "sci": "3.00\\times10^{0}"
+  },
+  "Nup100max_updates": {
+    "value": 4,
+    "plain": "4",
+    "six": "4.000000",
+    "two": "4.00",
+    "four": "4.0000",
+    "sci": "4.00\\times10^{0}"
+  },
+  "Nup100p0": {
+    "value": 0.1,
+    "plain": "0.1",
+    "six": "0.100000",
+    "two": "0.10",
+    "four": "0.1000",
+    "sci": "1.00\\times10^{-1}"
+  },
+  "Nup100p1": {
+    "value": 0.5593330058182149,
+    "plain": "0.55933301",
+    "six": "0.559333",
+    "two": "0.56",
+    "four": "0.5593",
+    "sci": "5.59\\times10^{-1}"
+  },
+  "Nup100speed": {
+    "value": 0.4593330058182149,
+    "plain": "0.45933301",
+    "six": "0.459333",
+    "two": "0.46",
+    "four": "0.4593",
+    "sci": "4.59\\times10^{-1}"
+  },
+  "Nup100max_final_residual": {
+    "value": 1.4671648006875003e-07,
+    "plain": "1.4671648e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.47\\times10^{-7}"
+  },
+  "Nup100last_residual": {
+    "value": 1.3583162197854905e-13,
+    "plain": "1.3583162e-13",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.36\\times10^{-13}"
+  },
+  "Nup100initial_residual": {
+    "value": 138.60707124818703,
+    "plain": "138.60707",
+    "six": "138.607071",
+    "two": "138.61",
+    "four": "138.6071",
+    "sci": "1.39\\times10^{2}"
+  },
+  "Nup100first_update_residual": {
+    "value": 35.517823003232124,
+    "plain": "35.517823",
+    "six": "35.517823",
+    "two": "35.52",
+    "four": "35.5178",
+    "sci": "3.55\\times10^{1}"
+  },
+  "Nup100min_value": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Nup100max_value": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Nup101m": {
+    "value": 101,
+    "plain": "101",
+    "six": "101.000000",
+    "two": "101.00",
+    "four": "101.0000",
+    "sci": "1.01\\times10^{2}"
+  },
+  "Nup101h": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup101nu": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup101dt": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup101T_requested": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Nup101tol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Nup101maxk": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Nup101fd_increment": {
+    "value": 1e-07,
+    "plain": "1e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-7}"
+  },
+  "Nup101completed_steps": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Nup101total_updates": {
+    "value": 301,
+    "plain": "301",
+    "six": "301.000000",
+    "two": "301.00",
+    "four": "301.0000",
+    "sci": "3.01\\times10^{2}"
+  },
+  "Nup101min_updates": {
+    "value": 3,
+    "plain": "3",
+    "six": "3.000000",
+    "two": "3.00",
+    "four": "3.0000",
+    "sci": "3.00\\times10^{0}"
+  },
+  "Nup101max_updates": {
+    "value": 4,
+    "plain": "4",
+    "six": "4.000000",
+    "two": "4.00",
+    "four": "4.0000",
+    "sci": "4.00\\times10^{0}"
+  },
+  "Nup101p0": {
+    "value": 0.10891089108910891,
+    "plain": "0.10891089",
+    "six": "0.108911",
+    "two": "0.11",
+    "four": "0.1089",
+    "sci": "1.09\\times10^{-1}"
+  },
+  "Nup101p1": {
+    "value": 0.5685892227617702,
+    "plain": "0.56858922",
+    "six": "0.568589",
+    "two": "0.57",
+    "four": "0.5686",
+    "sci": "5.69\\times10^{-1}"
+  },
+  "Nup101speed": {
+    "value": 0.45967833167266126,
+    "plain": "0.45967833",
+    "six": "0.459678",
+    "two": "0.46",
+    "four": "0.4597",
+    "sci": "4.60\\times10^{-1}"
+  },
+  "Nup101max_final_residual": {
+    "value": 1.4295304434384164e-07,
+    "plain": "1.4295304e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.43\\times10^{-7}"
+  },
+  "Nup101last_residual": {
+    "value": 1.5073679567483867e-13,
+    "plain": "1.507368e-13",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.51\\times10^{-13}"
+  },
+  "Nup101initial_residual": {
+    "value": 141.4213562373095,
+    "plain": "141.42136",
+    "six": "141.421356",
+    "two": "141.42",
+    "four": "141.4214",
+    "sci": "1.41\\times10^{2}"
+  },
+  "Nup101first_update_residual": {
+    "value": 36.42685870333081,
+    "plain": "36.426859",
+    "six": "36.426859",
+    "two": "36.43",
+    "four": "36.4269",
+    "sci": "3.64\\times10^{1}"
+  },
+  "Nup101min_value": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Nup101max_value": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ndown100m": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Ndown100h": {
+    "value": 0.010101010101010102,
+    "plain": "0.01010101",
+    "six": "0.010101",
+    "two": "0.01",
+    "four": "0.0101",
+    "sci": "1.01\\times10^{-2}"
+  },
+  "Ndown100nu": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Ndown100dt": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Ndown100T_requested": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ndown100tol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Ndown100maxk": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Ndown100fd_increment": {
+    "value": 1e-07,
+    "plain": "1e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-7}"
+  },
+  "Ndown100completed_steps": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Ndown100total_updates": {
+    "value": 301,
+    "plain": "301",
+    "six": "301.000000",
+    "two": "301.00",
+    "four": "301.0000",
+    "sci": "3.01\\times10^{2}"
+  },
+  "Ndown100min_updates": {
+    "value": 3,
+    "plain": "3",
+    "six": "3.000000",
+    "two": "3.00",
+    "four": "3.0000",
+    "sci": "3.00\\times10^{0}"
+  },
+  "Ndown100max_updates": {
+    "value": 4,
+    "plain": "4",
+    "six": "4.000000",
+    "two": "4.00",
+    "four": "4.0000",
+    "sci": "4.00\\times10^{0}"
+  },
+  "Ndown100p0": {
+    "value": 0.1,
+    "plain": "0.1",
+    "six": "0.100000",
+    "two": "0.10",
+    "four": "0.1000",
+    "sci": "1.00\\times10^{-1}"
+  },
+  "Ndown100p1": {
+    "value": 0.6492130768181277,
+    "plain": "0.64921308",
+    "six": "0.649213",
+    "two": "0.65",
+    "four": "0.6492",
+    "sci": "6.49\\times10^{-1}"
+  },
+  "Ndown100speed": {
+    "value": 0.5492130768181277,
+    "plain": "0.54921308",
+    "six": "0.549213",
+    "two": "0.55",
+    "four": "0.5492",
+    "sci": "5.49\\times10^{-1}"
+  },
+  "Ndown100max_final_residual": {
+    "value": 2.0912773409730854e-08,
+    "plain": "2.0912773e-08",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "2.09\\times10^{-8}"
+  },
+  "Ndown100last_residual": {
+    "value": 2.7392907616778145e-12,
+    "plain": "2.7392908e-12",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "2.74\\times10^{-12}"
+  },
+  "Ndown100initial_residual": {
+    "value": 98.0149998724685,
+    "plain": "98.015",
+    "six": "98.015000",
+    "two": "98.01",
+    "four": "98.0150",
+    "sci": "9.80\\times10^{1}"
+  },
+  "Ndown100first_update_residual": {
+    "value": 9.021872881250921,
+    "plain": "9.0218729",
+    "six": "9.021873",
+    "two": "9.02",
+    "four": "9.0219",
+    "sci": "9.02\\times10^{0}"
+  },
+  "Ndown100min_value": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Ndown100max_value": {
+    "value": 1.0045345583957528,
+    "plain": "1.0045346",
+    "six": "1.004535",
+    "two": "1.00",
+    "four": "1.0045",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ndown_lowm": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Ndown_lowh": {
+    "value": 0.010101010101010102,
+    "plain": "0.01010101",
+    "six": "0.010101",
+    "two": "0.01",
+    "four": "0.0101",
+    "sci": "1.01\\times10^{-2}"
+  },
+  "Ndown_lownu": {
+    "value": 0.001,
+    "plain": "0.001",
+    "six": "0.001000",
+    "two": "0.00",
+    "four": "0.0010",
+    "sci": "1.00\\times10^{-3}"
+  },
+  "Ndown_lowdt": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Ndown_lowT_requested": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ndown_lowtol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Ndown_lowmaxk": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Ndown_lowfd_increment": {
+    "value": 1e-07,
+    "plain": "1e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-7}"
+  },
+  "Ndown_lowfailed_step": {
+    "value": 1,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ndown_lowcompleted_steps": {
+    "value": 0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Ndown_lowtotal_updates": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Ndown_lowmin_updates": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Ndown_lowmax_updates": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Ndown_lowp0": {
+    "value": 0.1,
+    "plain": "0.1",
+    "six": "0.100000",
+    "two": "0.10",
+    "four": "0.1000",
+    "sci": "1.00\\times10^{-1}"
+  },
+  "Ndown_lowmax_final_residual": {
+    "value": 34358.14418565149,
+    "plain": "34358.144",
+    "six": "34358.144186",
+    "two": "34358.14",
+    "four": "34358.1442",
+    "sci": "3.44\\times10^{4}"
+  },
+  "Ndown_lowlast_residual": {
+    "value": 34358.14418565149,
+    "plain": "34358.144",
+    "six": "34358.144186",
+    "two": "34358.14",
+    "four": "34358.1442",
+    "sci": "3.44\\times10^{4}"
+  },
+  "Ndown_lowinitial_residual": {
+    "value": 89.73584123414678,
+    "plain": "89.735841",
+    "six": "89.735841",
+    "two": "89.74",
+    "four": "89.7358",
+    "sci": "8.97\\times10^{1}"
+  },
+  "Ndown_lowfirst_update_residual": {
+    "value": 145861687.05878156,
+    "plain": "1.4586169e+08",
+    "six": "145861687.058782",
+    "two": "145861687.06",
+    "four": "145861687.0588",
+    "sci": "1.46\\times10^{8}"
+  },
+  "Ndown_lowfailed_time": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Ndown_lowmin_value": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Ndown_lowmax_value": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Nup_lowm": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Nup_lowh": {
+    "value": 0.010101010101010102,
+    "plain": "0.01010101",
+    "six": "0.010101",
+    "two": "0.01",
+    "four": "0.0101",
+    "sci": "1.01\\times10^{-2}"
+  },
+  "Nup_lownu": {
+    "value": 0.001,
+    "plain": "0.001",
+    "six": "0.001000",
+    "two": "0.00",
+    "four": "0.0010",
+    "sci": "1.00\\times10^{-3}"
+  },
+  "Nup_lowdt": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Nup_lowT_requested": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Nup_lowtol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Nup_lowmaxk": {
+    "value": 10,
+    "plain": "10",
+    "six": "10.000000",
+    "two": "10.00",
+    "four": "10.0000",
+    "sci": "1.00\\times10^{1}"
+  },
+  "Nup_lowfd_increment": {
+    "value": 1e-07,
+    "plain": "1e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-7}"
+  },
+  "Nup_lowcompleted_steps": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Nup_lowtotal_updates": {
+    "value": 305,
+    "plain": "305",
+    "six": "305.000000",
+    "two": "305.00",
+    "four": "305.0000",
+    "sci": "3.05\\times10^{2}"
+  },
+  "Nup_lowmin_updates": {
+    "value": 3,
+    "plain": "3",
+    "six": "3.000000",
+    "two": "3.00",
+    "four": "3.0000",
+    "sci": "3.00\\times10^{0}"
+  },
+  "Nup_lowmax_updates": {
+    "value": 5,
+    "plain": "5",
+    "six": "5.000000",
+    "two": "5.00",
+    "four": "5.0000",
+    "sci": "5.00\\times10^{0}"
+  },
+  "Nup_lowp0": {
+    "value": 0.1,
+    "plain": "0.1",
+    "six": "0.100000",
+    "two": "0.10",
+    "four": "0.1000",
+    "sci": "1.00\\times10^{-1}"
+  },
+  "Nup_lowp1": {
+    "value": 0.4723179666876473,
+    "plain": "0.47231797",
+    "six": "0.472318",
+    "two": "0.47",
+    "four": "0.4723",
+    "sci": "4.72\\times10^{-1}"
+  },
+  "Nup_lowspeed": {
+    "value": 0.3723179666876473,
+    "plain": "0.37231797",
+    "six": "0.372318",
+    "two": "0.37",
+    "four": "0.3723",
+    "sci": "3.72\\times10^{-1}"
+  },
+  "Nup_lowmax_final_residual": {
+    "value": 4.565937802244826e-07,
+    "plain": "4.5659378e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "4.57\\times10^{-7}"
+  },
+  "Nup_lowlast_residual": {
+    "value": 9.683462086949825e-08,
+    "plain": "9.6834621e-08",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "9.68\\times10^{-8}"
+  },
+  "Nup_lowinitial_residual": {
+    "value": 13.860707124818703,
+    "plain": "13.860707",
+    "six": "13.860707",
+    "two": "13.86",
+    "four": "13.8607",
+    "sci": "1.39\\times10^{1}"
+  },
+  "Nup_lowfirst_update_residual": {
+    "value": 24.334193743489585,
+    "plain": "24.334194",
+    "six": "24.334194",
+    "two": "24.33",
+    "four": "24.3342",
+    "sci": "2.43\\times10^{1}"
+  },
+  "Nup_lowmin_value": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Nup_lowmax_value": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Cisomux": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Cisomuy": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Cisoh": {
+    "value": 0.05,
+    "plain": "0.05",
+    "six": "0.050000",
+    "two": "0.05",
+    "four": "0.0500",
+    "sci": "5.00\\times10^{-2}"
+  },
+  "Cison": {
+    "value": 21,
+    "plain": "21",
+    "six": "21.000000",
+    "two": "21.00",
+    "four": "21.0000",
+    "sci": "2.10\\times10^{1}"
+  },
+  "Cisointerior_unknowns": {
+    "value": 361,
+    "plain": "361",
+    "six": "361.000000",
+    "two": "361.00",
+    "four": "361.0000",
+    "sci": "3.61\\times10^{2}"
+  },
+  "Cisototal_nodes": {
+    "value": 441,
+    "plain": "441",
+    "six": "441.000000",
+    "two": "441.00",
+    "four": "441.0000",
+    "sci": "4.41\\times10^{2}"
+  },
+  "Cisoboundary_nodes": {
+    "value": 80,
+    "plain": "80",
+    "six": "80.000000",
+    "two": "80.00",
+    "four": "80.0000",
+    "sci": "8.00\\times10^{1}"
+  },
+  "Cisomaxiter": {
+    "value": 3610,
+    "plain": "3610",
+    "six": "3610.000000",
+    "two": "3610.00",
+    "four": "3610.0000",
+    "sci": "3.61\\times10^{3}"
+  },
+  "Cisosource_nodes": {
+    "value": 25,
+    "plain": "25",
+    "six": "25.000000",
+    "two": "25.00",
+    "four": "25.0000",
+    "sci": "2.50\\times10^{1}"
+  },
+  "Cisortol": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Cisoatol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Cisoinfo": {
+    "value": 0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Cisoiterations": {
+    "value": 54,
+    "plain": "54",
+    "six": "54.000000",
+    "two": "54.00",
+    "four": "54.0000",
+    "sci": "5.40\\times10^{1}"
+  },
+  "Cisoinitial_residual": {
+    "value": 5.0,
+    "plain": "5",
+    "six": "5.000000",
+    "two": "5.00",
+    "four": "5.0000",
+    "sci": "5.00\\times10^{0}"
+  },
+  "Cisopenultimate_residual": {
+    "value": 1.430931416696178e-06,
+    "plain": "1.4309314e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.43\\times10^{-6}"
+  },
+  "Cisofinal_residual": {
+    "value": 7.810577673992505e-07,
+    "plain": "7.8105777e-07",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "7.81\\times10^{-7}"
+  },
+  "Cisomax_u": {
+    "value": 0.011971223799153304,
+    "plain": "0.011971224",
+    "six": "0.011971",
+    "two": "0.01",
+    "four": "0.0120",
+    "sci": "1.20\\times10^{-2}"
+  },
+  "Cisomax_location0": {
+    "value": 0.25,
+    "plain": "0.25",
+    "six": "0.250000",
+    "two": "0.25",
+    "four": "0.2500",
+    "sci": "2.50\\times10^{-1}"
+  },
+  "Cisomax_location1": {
+    "value": 0.25,
+    "plain": "0.25",
+    "six": "0.250000",
+    "two": "0.25",
+    "four": "0.2500",
+    "sci": "2.50\\times10^{-1}"
+  },
+  "Caniso01mux": {
+    "value": 0.1,
+    "plain": "0.1",
+    "six": "0.100000",
+    "two": "0.10",
+    "four": "0.1000",
+    "sci": "1.00\\times10^{-1}"
+  },
+  "Caniso01muy": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Caniso01h": {
+    "value": 0.05,
+    "plain": "0.05",
+    "six": "0.050000",
+    "two": "0.05",
+    "four": "0.0500",
+    "sci": "5.00\\times10^{-2}"
+  },
+  "Caniso01n": {
+    "value": 21,
+    "plain": "21",
+    "six": "21.000000",
+    "two": "21.00",
+    "four": "21.0000",
+    "sci": "2.10\\times10^{1}"
+  },
+  "Caniso01interior_unknowns": {
+    "value": 361,
+    "plain": "361",
+    "six": "361.000000",
+    "two": "361.00",
+    "four": "361.0000",
+    "sci": "3.61\\times10^{2}"
+  },
+  "Caniso01total_nodes": {
+    "value": 441,
+    "plain": "441",
+    "six": "441.000000",
+    "two": "441.00",
+    "four": "441.0000",
+    "sci": "4.41\\times10^{2}"
+  },
+  "Caniso01boundary_nodes": {
+    "value": 80,
+    "plain": "80",
+    "six": "80.000000",
+    "two": "80.00",
+    "four": "80.0000",
+    "sci": "8.00\\times10^{1}"
+  },
+  "Caniso01maxiter": {
+    "value": 3610,
+    "plain": "3610",
+    "six": "3610.000000",
+    "two": "3610.00",
+    "four": "3610.0000",
+    "sci": "3.61\\times10^{3}"
+  },
+  "Caniso01source_nodes": {
+    "value": 25,
+    "plain": "25",
+    "six": "25.000000",
+    "two": "25.00",
+    "four": "25.0000",
+    "sci": "2.50\\times10^{1}"
+  },
+  "Caniso01rtol": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Caniso01atol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Caniso01info": {
+    "value": 0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Caniso01iterations": {
+    "value": 77,
+    "plain": "77",
+    "six": "77.000000",
+    "two": "77.00",
+    "four": "77.0000",
+    "sci": "7.70\\times10^{1}"
+  },
+  "Caniso01initial_residual": {
+    "value": 5.0,
+    "plain": "5",
+    "six": "5.000000",
+    "two": "5.00",
+    "four": "5.0000",
+    "sci": "5.00\\times10^{0}"
+  },
+  "Caniso01penultimate_residual": {
+    "value": 1.1847675832754705e-06,
+    "plain": "1.1847676e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.18\\times10^{-6}"
+  },
+  "Caniso01final_residual": {
+    "value": 7.577183956278185e-07,
+    "plain": "7.577184e-07",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "7.58\\times10^{-7}"
+  },
+  "Caniso01max_u": {
+    "value": 0.027521466928086588,
+    "plain": "0.027521467",
+    "six": "0.027521",
+    "two": "0.03",
+    "four": "0.0275",
+    "sci": "2.75\\times10^{-2}"
+  },
+  "Caniso01max_location0": {
+    "value": 0.2,
+    "plain": "0.2",
+    "six": "0.200000",
+    "two": "0.20",
+    "four": "0.2000",
+    "sci": "2.00\\times10^{-1}"
+  },
+  "Caniso01max_location1": {
+    "value": 0.25,
+    "plain": "0.25",
+    "six": "0.250000",
+    "two": "0.25",
+    "four": "0.2500",
+    "sci": "2.50\\times10^{-1}"
+  },
+  "Caniso001mux": {
+    "value": 0.01,
+    "plain": "0.01",
+    "six": "0.010000",
+    "two": "0.01",
+    "four": "0.0100",
+    "sci": "1.00\\times10^{-2}"
+  },
+  "Caniso001muy": {
+    "value": 1.0,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Caniso001h": {
+    "value": 0.05,
+    "plain": "0.05",
+    "six": "0.050000",
+    "two": "0.05",
+    "four": "0.0500",
+    "sci": "5.00\\times10^{-2}"
+  },
+  "Caniso001n": {
+    "value": 21,
+    "plain": "21",
+    "six": "21.000000",
+    "two": "21.00",
+    "four": "21.0000",
+    "sci": "2.10\\times10^{1}"
+  },
+  "Caniso001interior_unknowns": {
+    "value": 361,
+    "plain": "361",
+    "six": "361.000000",
+    "two": "361.00",
+    "four": "361.0000",
+    "sci": "3.61\\times10^{2}"
+  },
+  "Caniso001total_nodes": {
+    "value": 441,
+    "plain": "441",
+    "six": "441.000000",
+    "two": "441.00",
+    "four": "441.0000",
+    "sci": "4.41\\times10^{2}"
+  },
+  "Caniso001boundary_nodes": {
+    "value": 80,
+    "plain": "80",
+    "six": "80.000000",
+    "two": "80.00",
+    "four": "80.0000",
+    "sci": "8.00\\times10^{1}"
+  },
+  "Caniso001maxiter": {
+    "value": 3610,
+    "plain": "3610",
+    "six": "3610.000000",
+    "two": "3610.00",
+    "four": "3610.0000",
+    "sci": "3.61\\times10^{3}"
+  },
+  "Caniso001source_nodes": {
+    "value": 25,
+    "plain": "25",
+    "six": "25.000000",
+    "two": "25.00",
+    "four": "25.0000",
+    "sci": "2.50\\times10^{1}"
+  },
+  "Caniso001rtol": {
+    "value": 0.0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Caniso001atol": {
+    "value": 1e-06,
+    "plain": "1e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.00\\times10^{-6}"
+  },
+  "Caniso001info": {
+    "value": 0,
+    "plain": "0",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "0.00\\times10^{0}"
+  },
+  "Caniso001iterations": {
+    "value": 84,
+    "plain": "84",
+    "six": "84.000000",
+    "two": "84.00",
+    "four": "84.0000",
+    "sci": "8.40\\times10^{1}"
+  },
+  "Caniso001initial_residual": {
+    "value": 5.0,
+    "plain": "5",
+    "six": "5.000000",
+    "two": "5.00",
+    "four": "5.0000",
+    "sci": "5.00\\times10^{0}"
+  },
+  "Caniso001penultimate_residual": {
+    "value": 1.0105814838863623e-06,
+    "plain": "1.0105815e-06",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.01\\times10^{-6}"
+  },
+  "Caniso001final_residual": {
+    "value": 6.76042915090137e-07,
+    "plain": "6.7604292e-07",
+    "six": "0.000001",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "6.76\\times10^{-7}"
+  },
+  "Caniso001max_u": {
+    "value": 0.034542866776005855,
+    "plain": "0.034542867",
+    "six": "0.034543",
+    "two": "0.03",
+    "four": "0.0345",
+    "sci": "3.45\\times10^{-2}"
+  },
+  "Caniso001max_location0": {
+    "value": 0.2,
+    "plain": "0.2",
+    "six": "0.200000",
+    "two": "0.20",
+    "four": "0.2000",
+    "sci": "2.00\\times10^{-1}"
+  },
+  "Caniso001max_location1": {
+    "value": 0.25,
+    "plain": "0.25",
+    "six": "0.250000",
+    "two": "0.25",
+    "four": "0.2500",
+    "sci": "2.50\\times10^{-1}"
+  },
+  "Ddown_low_cap11failed_step": {
+    "value": 1,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ddown_low_cap11total_updates": {
+    "value": 11,
+    "plain": "11",
+    "six": "11.000000",
+    "two": "11.00",
+    "four": "11.0000",
+    "sci": "1.10\\times10^{1}"
+  },
+  "Ddown_low_cap11last_residual": {
+    "value": 8595.522961238546,
+    "plain": "8595.523",
+    "six": "8595.522961",
+    "two": "8595.52",
+    "four": "8595.5230",
+    "sci": "8.60\\times10^{3}"
+  },
+  "Ddown_low_cap100failed_step": {
+    "value": 1,
+    "plain": "1",
+    "six": "1.000000",
+    "two": "1.00",
+    "four": "1.0000",
+    "sci": "1.00\\times10^{0}"
+  },
+  "Ddown_low_cap100total_updates": {
+    "value": 100,
+    "plain": "100",
+    "six": "100.000000",
+    "two": "100.00",
+    "four": "100.0000",
+    "sci": "1.00\\times10^{2}"
+  },
+  "Ddown_low_cap100last_residual": {
+    "value": 1514.9095814935538,
+    "plain": "1514.9096",
+    "six": "1514.909581",
+    "two": "1514.91",
+    "four": "1514.9096",
+    "sci": "1.51\\times10^{3}"
+  },
+  "Vupwind_jacobian_relative_error": {
+    "value": 1.286038443023483e-10,
+    "plain": "1.2860384e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.29\\times10^{-10}"
+  },
+  "Vdownwind_jacobian_relative_error": {
+    "value": 9.066633565266425e-11,
+    "plain": "9.0666336e-11",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "9.07\\times10^{-11}"
+  },
+  "Vup100_max_recomputed_residual": {
+    "value": 1.4671648006875003e-07,
+    "plain": "1.4671648e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.47\\times10^{-7}"
+  },
+  "Vup100_analytical_history_max_difference": {
+    "value": 3.398614722982529e-12,
+    "plain": "3.3986147e-12",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "3.40\\times10^{-12}"
+  },
+  "Vup101_max_recomputed_residual": {
+    "value": 1.4295304434384164e-07,
+    "plain": "1.4295304e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.43\\times10^{-7}"
+  },
+  "Vup101_analytical_history_max_difference": {
+    "value": 3.375300039465401e-12,
+    "plain": "3.3753e-12",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "3.38\\times10^{-12}"
+  },
+  "Vdown100_max_recomputed_residual": {
+    "value": 2.0912773409730854e-08,
+    "plain": "2.0912773e-08",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "2.09\\times10^{-8}"
+  },
+  "Vdown100_analytical_history_max_difference": {
+    "value": 1.8943735469179046e-12,
+    "plain": "1.8943735e-12",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.89\\times10^{-12}"
+  },
+  "Vup_low_max_recomputed_residual": {
+    "value": 4.565937802244826e-07,
+    "plain": "4.5659378e-07",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "4.57\\times10^{-7}"
+  },
+  "Vup_low_analytical_history_max_difference": {
+    "value": 2.882992733432843e-10,
+    "plain": "2.8829927e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "2.88\\times10^{-10}"
+  },
+  "Vinclusive_source_nodes": {
+    "value": 25,
+    "plain": "25",
+    "six": "25.000000",
+    "two": "25.00",
+    "four": "25.0000",
+    "sci": "2.50\\times10^{1}"
+  },
+  "Viso_sine_eigenbasis_relative_error": {
+    "value": 1.2713569346595178e-14,
+    "plain": "1.2713569e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.27\\times10^{-14}"
+  },
+  "Viso_smallest_eigenvalue": {
+    "value": 19.69865504778296,
+    "plain": "19.698655",
+    "six": "19.698655",
+    "two": "19.70",
+    "four": "19.6987",
+    "sci": "1.97\\times10^{1}"
+  },
+  "Viso_condition_number": {
+    "value": 161.44763879756098,
+    "plain": "161.44764",
+    "six": "161.447639",
+    "two": "161.45",
+    "four": "161.4476",
+    "sci": "1.61\\times10^{2}"
+  },
+  "Viso_polynomial_stencil_max_error": {
+    "value": 1.942890293094024e-14,
+    "plain": "1.9428903e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.94\\times10^{-14}"
+  },
+  "Viso_cg_direct_max_difference": {
+    "value": 1.5496037753751774e-10,
+    "plain": "1.5496038e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.55\\times10^{-10}"
+  },
+  "Vaniso01_sine_eigenbasis_relative_error": {
+    "value": 1.3636513398902889e-14,
+    "plain": "1.3636513e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.36\\times10^{-14}"
+  },
+  "Vaniso01_smallest_eigenvalue": {
+    "value": 10.8342602762789,
+    "plain": "10.83426",
+    "six": "10.834260",
+    "two": "10.83",
+    "four": "10.8343",
+    "sci": "1.08\\times10^{1}"
+  },
+  "Vaniso01_condition_number": {
+    "value": 161.44763879758702,
+    "plain": "161.44764",
+    "six": "161.447639",
+    "two": "161.45",
+    "four": "161.4476",
+    "sci": "1.61\\times10^{2}"
+  },
+  "Vaniso01_polynomial_stencil_max_error": {
+    "value": 1.1934897514720433e-14,
+    "plain": "1.1934898e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.19\\times10^{-14}"
+  },
+  "Vaniso01_cg_direct_max_difference": {
+    "value": 4.865700042313778e-10,
+    "plain": "4.8657e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "4.87\\times10^{-10}"
+  },
+  "Vaniso001_sine_eigenbasis_relative_error": {
+    "value": 1.403481033948029e-14,
+    "plain": "1.403481e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.40\\times10^{-14}"
+  },
+  "Vaniso001_smallest_eigenvalue": {
+    "value": 9.947820799128872,
+    "plain": "9.9478208",
+    "six": "9.947821",
+    "two": "9.95",
+    "four": "9.9478",
+    "sci": "9.95\\times10^{0}"
+  },
+  "Vaniso001_condition_number": {
+    "value": 161.4476387975858,
+    "plain": "161.44764",
+    "six": "161.447639",
+    "two": "161.45",
+    "four": "161.4476",
+    "sci": "1.61\\times10^{2}"
+  },
+  "Vaniso001_polynomial_stencil_max_error": {
+    "value": 1.2156942119645464e-14,
+    "plain": "1.2156942e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.22\\times10^{-14}"
+  },
+  "Vaniso001_cg_direct_max_difference": {
+    "value": 4.18443541369366e-09,
+    "plain": "4.1844354e-09",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "4.18\\times10^{-9}"
+  },
+  "Vmax_jacobian_error": {
+    "value": 1.286038443023483e-10,
+    "plain": "1.2860384e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.29\\times10^{-10}"
+  },
+  "Vmax_history_difference": {
+    "value": 2.882992733432843e-10,
+    "plain": "2.8829927e-10",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "2.88\\times10^{-10}"
+  },
+  "Vmax_stencil_error": {
+    "value": 1.942890293094024e-14,
+    "plain": "1.9428903e-14",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "1.94\\times10^{-14}"
+  },
+  "Vmax_direct_difference": {
+    "value": 4.18443541369366e-09,
+    "plain": "4.1844354e-09",
+    "six": "0.000000",
+    "two": "0.00",
+    "four": "0.0000",
+    "sci": "4.18\\times10^{-9}"
+  },
+  "Nmax_successful_updates": {
+    "value": 5,
+    "plain": "5",
+    "six": "5.000000",
+    "two": "5.00",
+    "four": "5.0000",
+    "sci": "5.00\\times10^{0}"
+  },
+  "Ccondition_number": {
+    "value": 161.4476387975885,
+    "plain": "161.44764",
+    "six": "161.447639",
+    "two": "161.45",
+    "four": "161.4476",
+    "sci": "1.61\\times10^{2}"
+  }
+}

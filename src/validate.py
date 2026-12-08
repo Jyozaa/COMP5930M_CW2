@@ -80,12 +80,25 @@ def validate():
     assert active == expected
     assert len(intNodes)==361 and len(extNodes)==80
     checks['inclusive_source_nodes'] = len(active)
+    mode = np.arange(1, n-1)
+    sine = np.sqrt(2/(n-1))*np.sin(np.pi*np.outer(mode, mode)/(n-1))
+    Q = np.kron(sine, sine)
+    assert np.max(np.abs(Q.T@Q-np.eye(len(intNodes)))) < 1e-13
+    b_reference = np.array([source_function(k, n) for k in intNodes])
+    projections = Q.T@b_reference
     for name, mux in [('iso', 1.), ('aniso01', .1), ('aniso001', .01)]:
         A = laplacianMatrix(mux, 1., n)
         B = A[intNodes, :][:, intNodes].tocsc()
         assert (B-B.T).nnz==0
         eigs = np.linalg.eigvalsh(B.toarray())
         assert eigs[0] > 0
+        eigenvalues = (4/.05**2 * (mux*np.sin(mode[:, None]*np.pi/(2*(n-1)))**2
+                       + np.sin(mode[None, :]*np.pi/(2*(n-1)))**2)).ravel()
+        mode_error = np.linalg.norm(B@Q-Q*eigenvalues, np.inf)/np.linalg.norm(B.toarray(), np.inf)
+        assert mode_error < 1e-12
+        assert np.allclose(np.sort(eigenvalues), eigs, rtol=1e-12, atol=1e-10)
+        assert np.isclose(eigs[-1]/eigs[0], 1/np.tan(np.pi/(2*(n-1)))**2, rtol=1e-12)
+        checks[name+'_sine_eigenbasis_relative_error'] = float(mode_error)
         checks[name+'_smallest_eigenvalue'] = float(eigs[0])
         checks[name+'_condition_number'] = float(eigs[-1]/eigs[0])
         # Exact central differences for this quadratic in each coordinate.
@@ -97,6 +110,8 @@ def validate():
         assert stencil_error < 1e-12
         checks[name+'_polynomial_stencil_max_error'] = float(stencil_error)
         b = np.array([source_function(k, n) for k in intNodes])
+        assert np.array_equal(b, b_reference)
+        assert np.allclose(Q.T@b, projections, rtol=0, atol=1e-14)
         data = np.load(ROOT/'results'/(name+'.npz'))
         u = data['u'].ravel()
         exact_discrete = sp.sparse.linalg.spsolve(B, b)
@@ -104,6 +119,7 @@ def validate():
         assert difference < 1e-8
         assert np.all(u[extNodes]==0)
         history = data['residuals']
+        assert summary['cg'][name]['info'] == 0
         assert history[-1] <= 1e-6 and history[-2] > 1e-6
         assert history.size-1 == summary['cg'][name]['iterations']
         assert np.linalg.norm(b-B@u[intNodes]) <= 1e-6
@@ -122,6 +138,7 @@ def validate():
         literal[intNodes] = Au - Fu[intNodes]
     literal[extNodes] = u[extNodes]
     assert sp.sparse.linalg.norm(literal.tocsc()-laplaceF(u, A, n)) == 0
+    checks['fixed_source_projections_in_common_sine_basis'] = True
     checks['brief_source_loop_residual_equivalence'] = True
     checks['all_passed'] = True
     (ROOT/'results'/'validation.json').write_text(json.dumps(checks, indent=2)+'\n')

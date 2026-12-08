@@ -1,22 +1,23 @@
-\clearpage
 \subsection*{Numerical checks}
 The analytical Burgers Jacobians were compared with independent central
 differences at a reproducible nonconstant test vector. The relative
-infinity-norm errors were below $1.3\times10^{-10}$.
+infinity-norm errors had maximum \sci{Vmax_jacobian_error}.
 Rerunning all completed Burgers experiments with the analytical Jacobian
 gave the same update counts; the largest difference across stored solution
-histories was below $2.9\times10^{-10}$.
+histories was \sci{Vmax_history_difference}.
 Every saved time step was substituted back into its residual, confirming
 the stated tolerance and boundary values.
 
 For diffusion, the stencil was checked on
 $v(x,y)=x(1-x)y(1-y)$, whose exact discrete forcing is
 $2\mu_xy(1-y)+2\mu_yx(1-x)$.
-The largest stencil discrepancy was below $2.0\times10^{-14}$.
+The largest stencil discrepancy was \sci{Vmax_stencil_error}.
 Each CG result was independently compared with a sparse direct solve
-of the same interior system. The largest nodal difference was below
-$4.2\times10^{-9}$. Direct solution was used only for validation.
-The source-edge inclusion was checked at all 25 active nodes.
+of the same interior system. The largest nodal difference was
+\sci{Vmax_direct_difference}. Direct solution was used only for validation.
+The source-edge inclusion was checked at all \val{Cisosource_nodes} active nodes.
+The common sine eigenbasis was checked against each assembled matrix.
+The source projections in this fixed basis agree across all conductivities.
 The three required code listings were extracted from the executable files
 and checked for exact agreement with the embedded text.
 

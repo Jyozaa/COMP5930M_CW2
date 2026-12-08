@@ -1,11 +1,13 @@
 """Verify the compiled report, its dependencies and displayed numerical values."""
 import ast
 import json
+import hashlib
 from pathlib import Path
 import re
 import unicodedata
 import pymupdf
 from sync_listings import sync
+from report_numbers import report_values, formatted_values, numbers_tex
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,18 +56,30 @@ def check():
     for name, r in summary['cg'].items():
         assert str(r['iterations']) in all_text
         assert f"{r['max_u']:.6f}" in all_text
-    # The failure diagnostics are stated to five significant figures.
-    failure = json.loads((ROOT/'results'/'down_low_newton_history.json').read_text())[0]
-    fixed_mantissas = {
-        'initial_failure_residual': (failure[0], 8.9736),
-        'first_failure_update': (failure[1], 1.4586),
-        'tenth_failure_update': (failure[-1], 3.4358),
-        'eleven_update_diagnostic': (summary['diagnostics']['down_low_cap11']['last_residual'], 8.5955),
-        'hundred_update_diagnostic': (summary['diagnostics']['down_low_cap100']['last_residual'], 1.5149)}
-    for name, (value, mantissa) in fixed_mantissas.items():
-        computed_mantissa = float(f'{value:.4e}'.split('e')[0])
-        assert computed_mantissa == mantissa, (name, value)
-        assert f'{mantissa:.4f}' in all_text
+    # Check all displayed experimental macros against this run, including
+    # unstable diagnostics. Never compare with another environment's mantissas.
+    formatted = formatted_values(report_values())
+    assert (ROOT/'answers/sections/numbers.tex').read_text() == numbers_tex(formatted)
+    assert json.loads((ROOT/'results/report_values.json').read_text()) == formatted
+    sections = '\n'.join(path.read_text() for path in
+                         (ROOT/'answers/sections').glob('*.tex')
+                         if path.name != 'numbers.tex')
+    compact = re.sub(r'\s+', '', all_text).replace('−', '-')
+    for command, key in re.findall(r'\\(val|six|four|two|sci)\{([^}]+)\}', sections):
+        style = 'plain' if command == 'val' else command
+        expected = formatted[key][style]
+        if style == 'sci':
+            expected = expected.replace(r'\times', '×').replace('{', '').replace('}', '').replace('^', '')
+        assert expected in compact, (key, style, expected)
+        displayed[key+':'+style] = formatted[key][style]
+    artifacts = json.loads((ROOT/'results/experiment_artifacts.json').read_text())
+    for relative, digest in artifacts.items():
+        assert hashlib.sha256((ROOT/relative).read_bytes()).hexdigest() == digest, relative
+    # A failed run must not acquire a final-time position or speed.
+    for record in summary['newton'].values():
+        if not record['converged']:
+            assert record['p1'] is None and record['speed'] is None
+            assert record['last_residual'] > record['tol']
     # Check the stated location of the isotropic plot after compilation.
     previous = next(i for i, t in enumerate(texts) if 'on the following page shows the solution surface' in t)
     following = next(i for i, t in enumerate(texts) if 'Figure 4:' in t)
@@ -96,7 +110,7 @@ def check():
     # Resolve scientific macros against the saved outputs, not hand-edited copies.
     section_text = '\n'.join(p.read_text() for p in (ROOT/'answers'/'sections').glob('*.tex'))
     nums = (ROOT/'answers'/'sections'/'numbers.tex').read_text()
-    for macro in re.findall(r'\\(?:sci|six|val)\{([^}]+)\}', section_text):
+    for macro in re.findall(r'\\(?:sci|six|four|two|val)\{([^}]+)\}', section_text):
         assert r'\csname '+macro in nums, macro
     log = (ROOT/'build'/'main.log').read_text()
     assert 'Overfull' not in log
@@ -107,7 +121,8 @@ def check():
                   figure_following_page_statement=True,
                   page_boundary_issues=boundary_issues,
                   no_overfull_boxes=True, no_undefined_references=True,
-                  displayed_positions_and_speeds=displayed,
+                  displayed_saved_values=displayed,
+                  saved_experiments_and_figures_match_hashes=True,
                   all_automatic_document_checks_passed=True)
     (ROOT/'results'/'document_checks.json').write_text(json.dumps(result, indent=2)+'\n')
     print(json.dumps(result, indent=2))

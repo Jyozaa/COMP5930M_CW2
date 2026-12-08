@@ -1,0 +1,26 @@
+# Local runs, inspections and duplicate compilation outputs
+/build/
+.DS_Store
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+
+# Python environments
+.venv/
+venv/
+env/
+
+# Temporary TeX files; retain the final PDF and figure PDFs in answers/
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.xdv
+*.dvi
+*.bbl
+*.blg

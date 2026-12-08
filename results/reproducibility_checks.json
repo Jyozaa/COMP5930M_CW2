@@ -1,0 +1,37 @@
+{
+  "environments": [
+    {
+      "python": "3.15.2",
+      "numpy": "2.5.5",
+      "scipy": "1.18.1",
+      "matplotlib": "3.11.2"
+    },
+    {
+      "python": "3.13.14",
+      "numpy": "2.2.6",
+      "scipy": "1.15.3",
+      "matplotlib": "3.10.3"
+    }
+  ],
+  "successful_history_max_difference": {
+    "up100": 0.0,
+    "up101": 0.0,
+    "down100": 0.0,
+    "up_low": 0.0,
+    "iso": 0.0,
+    "aniso01": 0.0,
+    "aniso001": 0.0
+  },
+  "diagnostic_residuals": {
+    "down_low_cap11": [
+      8595.522961238546,
+      8595.522961238546
+    ],
+    "down_low_cap100": [
+      1514.9095814935538,
+      1514.9095814935538
+    ]
+  },
+  "both_environment_document_checks_passed": true,
+  "mathematical_validation_passed_in_both_environments": true
+}
