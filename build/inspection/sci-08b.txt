@@ -1,0 +1,355 @@
+
+PAGE 1
+Unit 20: Matrix reordering algorithms
+Unit 20: Matrix reordering algorithms
+COMP5930M Scientific Computation
+1 / 22
+
+
+PAGE 2
+Unit 20: Matrix reordering algorithms
+Today
+Matrix permutations
+Overall solution process
+Renumbering
+Pivoting
+2 / 22
+
+
+PAGE 3
+Unit 20: Matrix reordering algorithms
+Matrix permutations
+Matrix permutation
+▶Any reordering process implies a permutation
+of the original equations (rows) or the unknowns (columns)
+▶In practice we do not reorder our system
+physically but use a permutation matrix P
+that stores the permutation
+▶P is, itself, a (very) sparse matrix. Each row and column
+has exactly one element equal to 1, the others 0
+3 / 22
+
+
+PAGE 4
+Unit 20: Matrix reordering algorithms
+Matrix permutations
+Permutation matrices
+Example: P swaps 3rd and 4th row/column of a matrix A
+P =
+
+
+1
+0
+0
+0
+0
+0
+1
+0
+0
+0
+0
+0
+0
+1
+0
+0
+0
+1
+0
+0
+0
+0
+0
+0
+1
+
+
+Permutation of the 3rd and 4th rows: PA
+Permutation of the 3rd and 4th columns: AP
+Permutation of the 3rd and 4th rows and columns: PAP
+This permutation is also an involution, P = P−1, but this is not
+true for all permutations.
+4 / 22
+
+
+PAGE 5
+Unit 20: Matrix reordering algorithms
+Matrix permutations
+Formal permutation of the system
+▶We solve: PAx = Pb where P is a permutation matrix
+▶If P = I we have the original system
+▶We can swap rows i and j of the system
+by swapping rows i and j of P
+▶Since P is a permutation matrix
+PT = P−1
+5 / 22
+
+
+PAGE 6
+Unit 20: Matrix reordering algorithms
+Matrix permutations
+In practice
+▶When A is symmetric (A = AT), we might like the permuted
+matrix to remain symmetric
+▶We can write
+PAPTPx = Pb
+since PTP = I
+▶We then solve
+By
+=
+c
+x
+=
+PTy
+where B = PAPT and c = Pb
+6 / 22
+
+
+PAGE 7
+Unit 20: Matrix reordering algorithms
+Overall solution process
+The overall solution process
+▶Before factorisation:
+▶Renumber the system variables
+▶During factorisation:
+▶Reorder the system rows: row-pivoting
+▶Solve the factorised system
+▶After solution:
+▶Un-renumber the system variables
+7 / 22
+
+
+PAGE 8
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering
+▶Problem: Given a symmetric sparse matrix A, find a
+permutation P such that the Cholesky-factorisation
+UTU = PAPT (special case of LU-factorisation) has the least
+amount of fill-in in the factor U
+▶This problem is NP-complete (Yannakakis 1981)
+▶Heuristic algorithms provide approximately optimal reorderings
+▶Typical heuristics algorithms:
+▶Minimum degree
+▶Nested dissection
+▶Reverse Cuthill-McKee
+8 / 22
+
+
+PAGE 9
+Unit 20: Matrix reordering algorithms
+Renumbering
+Graph representation of sparse matrices
+▶Sparsity of a matrix A coded by graph G(A):
+▶Vertices of G(A) are equal to the rows/columns (n vertices)
+▶Edge ei,j connects vertices i and j if ai,j̸ = 0 when i > j
+▶Graph is undirected
+▶Example: Arrow matrix from Unit 19
+9 / 22
+
+
+PAGE 10
+Unit 20: Matrix reordering algorithms
+Renumbering
+What happens to sparsity in Gaussian elimination?
+Theorem: If row i of a matrix A with graph G(A) is used as pivot
+in Gaussian elimination, the resulting graph Gi is obtained by:
+1. Removing the vertex i from G(A);
+2. Pairwise connecting the neighbours of the vertex i with edges.
+Example:
+Take row 1 and subtract it from rows 2-4 to eliminate column 1...
+10 / 22
+
+
+PAGE 11
+Unit 20: Matrix reordering algorithms
+Renumbering
+What happens to sparsity in Gaussian elimination?
+Theorem: If row i of a matrix A with graph G(A) is eliminated
+using Gaussian elimination, the resulting graph Gi is obtained by:
+1. Removing the vertex i from G(A);
+2. Pairwise connecting the neighbours of the vertex i with edges.
+Example:
+...which results in a fully dense sub-matrix for graph G1(A)
+11 / 22
+
+
+PAGE 12
+Unit 20: Matrix reordering algorithms
+Renumbering
+A greedy algorithm
+▶Degree of vertex i is the number of edges incident to it
+▶Choose a vertex with the lowest degree and number it as 1
+▶Eliminate the vertex 1 from the graph G(A) to find G1(A)
+▶For iteration i = 2, 3, . . . , n:
+▶Calculate the vertex degrees of Gi−1(A)
+▶Choose a vertex with the lowest degree and renumber it as i
+▶Eliminate the vertex from the graph Gi−1(A) to find Gi(A)
+12 / 22
+
+
+PAGE 13
+Unit 20: Matrix reordering algorithms
+Renumbering
+A greedy algorithm
+▶Degree of vertex i is the number of edges incident to it
+▶Choose a vertex with the lowest degree and number it as 1
+▶Eliminate the vertex 1 from the graph G(A) to find G1(A)
+▶For iteration i = 2, 3, . . . , n:
+▶Calculate the vertex degrees of Gi−1(A)
+▶Choose a vertex with the lowest degree and renumber it as i
+▶Eliminate the vertex from the graph Gi−1(A) to find Gi(A)
+Global searches are expensive!
+13 / 22
+
+
+PAGE 14
+Unit 20: Matrix reordering algorithms
+Renumbering
+Approximate minimum degree (AMD) -algorithm
+▶Choose a vertex with the lowest degree and number it as 1
+▶Eliminate the vertex 1 from the graph G(A) to get G1(A)
+▶For iteration i = 2, 3, . . . , n:
+▶Sort the neighbours of vertex i −1 by degree in Gi−1(A)
+▶Choose neighbour with lowest degree and renumber it as i
+▶Eliminate the vertex i from the graph Gi−1(A) to get Gi(A)
+14 / 22
+
+
+PAGE 15
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+The sparse symmetric matrix
+A =
+
+
+5
+1
+1
+5
+1
+1
+5
+1
+1
+1
+5
+1
+1
+5
+1
+1
+1
+5
+
+
+has the connectivity graph
+15 / 22
+
+
+PAGE 16
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+▶Start from node 4, renumber it as 1.
+▶Only neighbour is node 1, so we pick it next.
+▶Eliminate node 4 from the connectivity graph.
+16 / 22
+
+
+PAGE 17
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+▶Renumber node 1 as 2.
+▶Only neighbour is node 6, so we pick it next.
+▶Eliminate node 1 from the connectivity graph.
+17 / 22
+
+
+PAGE 18
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+▶Neighbours of 6 are 2 and 3, both of which have deg = 2.
+▶We can order them in any order, e.g. 2 becomes 4 and 3
+becomes 5.
+18 / 22
+
+
+PAGE 19
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+▶Neighbours of 6 are 2 and 3, both of which have deg = 2.
+▶We can order them in any order, e.g. 2 becomes 4 and 3
+becomes 5.
+▶Finally node 5 becomes 6.
+19 / 22
+
+
+PAGE 20
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+Permutation matrix (by columns):
+P =
+
+
+1
+1
+1
+1
+1
+1
+
+
+Symmetric permuted matrix:
+PAPT =
+
+
+5
+1
+1
+5
+1
+1
+5
+1
+1
+1
+5
+1
+1
+5
+1
+1
+1
+5
+
+
+20 / 22
+
+
+PAGE 21
+Unit 20: Matrix reordering algorithms
+Renumbering
+Renumbering example
+Cholesky factorisations UTU = A and UTU = PAPT:
+The U factor has fewer nonzero elements (in fact, this is optimal)
+21 / 22
+
+
+PAGE 22
+Unit 20: Matrix reordering algorithms
+Pivoting
+Alternative pivoting strategies for Gaussian elimination
+▶Row-pivoting using row with fewest nonzero elements (AMD)
+is a heuristic that tries to minimise fill-in of LU-factors
+▶Row-pivoting using row with largest pivot element is a
+heuristic that minimises round-off error during factorisation
+▶In practice, neither might be optimal and optimising for one
+criterion may fail catastrophically in the other
+22 / 22

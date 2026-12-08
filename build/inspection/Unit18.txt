@@ -1,0 +1,460 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+1 / 20
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Today
+Unit 18: Numerical integration
+Basics of numerical integration
+Numerical quadrature rules
+Newton-Cotes formulas
+Gaussian quadratures
+Summary
+2 / 20
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Basics of numerical integration
+Motivation for numerical integration
+▶Problem: Compute the value of the definite integral
+I =
+Z b
+a
+f (x) dx
+for a given function f (x) : [a, b] →R.
+▶If the antiderivative F(x) s.t. F ′(x) = f (x) can be found,
+then the solution can be written as:
+I = F(b) −F(a).
+▶However, most functions f (x) don’t have antiderivatives that
+can be expressed as elementary functions...
+3 / 20
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Basics of numerical integration
+Examples of integrals
+▶Probability theory: If X is a continuous random variable with
+probability density function πX : R →R, then the probability
+that a random draw from X has value less than a is:
+P(X ≤a) =
+Z a
+−∞
+πX(x) dx.
+▶If X is a Gaussian r.v. with mean µ and variance σ2, then:
+P(X ≤a) =
+1
+√
+2πσ2
+Z a
+−∞
+exp
+
+−(x −µ)2
+2σ2
+
+dx.
+▶This integral cannot be computed in closed form, requiring
+numerical approximations (or probability tables in the past)
+4 / 20
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Basics of numerical integration
+Basic idea for approximating the area under a curve
+▶Computing a definite integral is equivalent to computing the
+(signed) area under the curve f (x)
+▶Idea: Divide the interval [a, b] into subintervals of size h and
+estimate the area using thin rectangles (mid-point rule)
+Z b
+a
+f (x) dx ≈
+n
+X
+i=0
+h f (xi)
+5 / 20
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Basics of numerical integration
+More advanced approximation: trapezoidal rule
+This approximation can be made more accurate by replacing the
+rectangles with trapezoids:
+Z b
+a
+f (x) dx ≈
+n
+X
+i=0
+hf (xi) + f (xi+1)
+2
+This is called the composite trapezoidal rule.
+6 / 20
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Basics of numerical integration
+Example: Using the composite trapezoidal rule
+Compute a numerical approximation to the integral:
+I =
+Z 2
+0
+x2 dx = 8
+3 ≈2.666 . . .
+The first few trapezoidal approximations are:
+Ih=0.5 ≈2.7500,
+εh=0.5 = 0.0833
+Ih=0.25 ≈2.6875,
+εh=0.25 = 0.0208
+Ih=0.125 ≈2.6719,
+εh=0.125 = 0.0052
+Ih=0.0625 ≈2.6680,
+εh=0.0625 = 0.0013
+As the subinterval length h is divided by 2, the numerical error ε is
+reduced by a factor of 4.
+7 / 20
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Numerical quadrature rules
+Quadrature rules
+▶A general numerical quadrature formula is of the form:
+I =
+Z b
+a
+f (x) dx ≈
+n
+X
+i=0
+wif (xi) =: Ih
+defined by the weights wi and the quadrature nodes xi ∈[a, b]
+▶A quadrature rule is accurate of degree m if it integrates
+exactly all polynomials up to degree m or lower.
+▶The local truncation error of the quadrature is of the form
+|I −Ih| ≤C |f (m+1)(ξ)| hm+2
+where h := b −a and ξ ∈(a, b) is some unknown point on the
+interval, and C > 0 is some positive constant
+8 / 20
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Quadrature rules based on global Lagrange interpolation
+▶We use polynomial approximations since they can be
+integrated exactly:
+I =
+Z b
+a
+f (x) dx ≈
+n
+X
+i=0
+Z b
+a
+Li(x) dx
+
+|
+{z
+}
+=wi
+f (xi) =: ILagrange
+and the Lagrange basis functions are polynomials degree N + 1
+Li(x) =
+Y
+0≤k≤N
+k̸=i
+x −xk
+xi −xk
+that have the property
+Li(xk) =
+(
+1, if k = i
+0, if k̸ = i .
+9 / 20
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Simpson’s 1/3-rule
+For n = 2, we approximate f (x) using a quadratic polynomial:
+I =
+Z b
+a
+f (x) dx ≈h
+3
+
+f (a) + 4f
+a + b
+2
+
++ f (b)
+
+=: ISimpson
+This is Simpson’s (1/3) Rule. The local truncation error is:
+|I −Ih| ≤1
+90 |f (4)(ξ)| h5
+10 / 20
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Closed Newton-Cotes formulas
+▶If the interval endpoints are quadrature nodes, the Lagrange
+quadratures are called closed Newton-Cotes formulas
+▶The first few closed Newton-Cotes formulas are:
+m
+xj
+wj
+degree
+name
+1
+(0, 1)
+(1/2, 1/2)
+1
+Trapezoidal rule
+2
+(0, 1/2, 1)
+(1/3,4/3,1/3)
+3
+Simpson’s 1/3-rule
+3
+(0, 1/3, 2/3, 1)
+(3/8, 9/8, 9/8, 3/8)
+3
+Simpson’s 3/8-rule
+▶If the interval h = b −a is large, the error estimate may be
+dominated by the term hm+2, and alternatives should be used.
+11 / 20
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Quadrature rules based on local Lagrange interpolation
+▶Local polynomial interpolation – for each xi, use m + 1 points
+to construct a Lagrange interpolant of degree m:
+I =
+Z b
+a
+f (x) dx ≈
+n
+X
+i=0
+Z b
+a
+Lm
+j (x) dx
+
+f (xi) =: ICompLagrange
+▶By construction, this formula will be exact for polynomials of
+degree m and consequently accurate at least to degree m.
+▶These are called composite rules (e.g. m = 1 gives the
+composite trapezoidal rule).
+12 / 20
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Composite Simpson’s rule
+For m = 2, using an even number of nodes n = 2k, we get
+composite Simpson’s rule:
+I =
+Z b
+a
+f (x)dx ≈
+n/2
+X
+i=0
+hf (x2j−2) + 2f (x2j−1) + f (x2j)
+3
+=: ICompSimpson
+13 / 20
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Error estimate for composite Newton-Cotes formulas
+▶Like the standard Newton-Cotes formulas, the composite
+Newton-Cotes formulas have a truncation error
+εtrunc,h ≤C |f (m+1)(ξ)| hm+2,
+for some m.
+▶When we subdivide the interval [a, b] into (b −a)/h
+subintervals of length h, the global approximation error is:
+|I −ICompLagrange| ≤b−a
+h
+· εtrunc,h = eC |f (m+1)(ξ)| hm+1.
+▶The loss of one power of h in the error bound is offset by the
+fact we can let h →0 and get a very accurate quadrature.
+14 / 20
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Newton-Cotes formulas
+Example: Using composite Simpson’s rule
+Compute a numerical approximation to the integral:
+I =
+Z 2
+0
+x4 dx = 32
+5
+The first few composite Simpson’s approximations are:
+Ih=1.0 ≈6.6667,
+ϵh=1.0 = 2.666667 × 10−1
+Ih=0.5 ≈6.4167,
+ϵh=0.5 = 1.66667 × 10−2
+Ih=0.25 ≈6.4010,
+ϵh=0.25 = 1.0417 × 10−3
+Ih=0.125 ≈6.4001,
+ϵh=0.125 = 6.51042 × 10−5
+Thanks to accuracy of degree 3, every time we halve the interval h
+the error reduces by a factor of 16.
+15 / 20
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Gaussian quadratures
+Non-uniform quadratures: Gaussian quadrature
+▶The choice of uniform quadrature nodes is not optimal and
+causes oscillation of the interpolating polynomials
+▶We can do much better by using non-uniform nodes.
+▶Non-uniform quadrature design problem: Find points
+xi ∈[a, b] and weights wi for i = 1, . . . , n such that:
+Z b
+a
+Pm(x) dx =
+n
+X
+i=1
+wif (xi)
+holds for all polynomials Pm of degree m or smaller. This
+problem can be solved uniquely for m = 2n −1.
+16 / 20
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Gaussian quadratures
+Gauss-Legendre formulas
+▶It turns out the optimal set of quadrature nodes {xi}n
+i=1 is
+equivalent to the set of zeros of Legendre polynomials Pn(x):
+P0(x) = 1,
+P1(x) = x,
+P2(x) = x2 −1
+3, . . .
+▶The first Gauss-Legendre formulas on the interval [−1, 1] are:
+n
+xi
+wi
+degree
+1
+(0)
+(2)
+1
+2
+(−1
+√
+3,
+1
+√
+3)
+(1, 1)
+3
+3
+(−3
+√
+5, 0,
+3
+√
+5)
+( 5
+9, 8
+9, 5
+9)
+5
+▶These formulas are open and don’t contain the interval
+endpoints – if the endpoint nodes are desired, then the
+Gauss-Lobatto formulas have accuracy of degree 2n −3
+17 / 20
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Gaussian quadratures
+Example: Using Gauss-Legendre formulas
+Compute a numerical approximation to the integral:
+I =
+Z 1
+−1
+exp(x) dx = e −e−1 ≈2.3504
+The first few Gauss-Legendre approximations are:
+In=1 = 2,
+εn=1 = 3.504024 × 10−1
+In=2 ≈2.3427,
+εn=2 = 7.7063 × 10−3
+In=3 ≈2.3503,
+εn=3 = 6.54586 × 10−5
+In=4 ≈2.3504,
+εn=4 = 2.951455 × 10−7
+These are accurate and require only a few function evaluations.
+18 / 20
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Summary
+Summary
+▶Numerical integration is based on quadrature rules for
+approximating the signed area under the curve
+▶Quadratures derived by polynomial interpolation on either
+uniform (Lagrange) or non-uniform (Gaussian) node sets
+▶Use composite rules when the interval of integration is large
+19 / 20
+
+
+PAGE 20
+COMP5930M Scientific Computation
+Unit 18: Numerical integration
+Summary
+Further topics not covered here
+▶Adaptive quadrature rules
+▶Improper integrals (including singularities or infinities)
+▶Multi-dimensional integrals and quadratures
+20 / 20

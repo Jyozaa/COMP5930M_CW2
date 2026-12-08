@@ -1,0 +1,226 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+1 / 9
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Today
+Unit 6: Secant Method and Dekker’s method
+Recap
+Secant method
+A more robust algorithm
+2 / 9
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Recap
+Recap
+We have seen two basic methods for scalar nonlinear equations
+▶Bisection
+Robust, slow convergence, requires valid starting bracket
+▶Newton
+Fast, unreliable convergence, requires derivative,
+requires good initial guess
+We would like a method with the best features of both
+3 / 9
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+The Secant Method
+Replace the derivative required by Newton’s Method
+with a numerical approximation
+df
+dx (xn) ≈f (xn + δ) −f (xn)
+δ
+Secant method:
+xn+1 = xn −
+δf (xn)
+f (xn + δ) −f (xn)
+4 / 9
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+The Secant Method
+Replace the derivative required by Newton’s Method
+with a numerical approximation
+df
+dx (xn) ≈f (xn + δ) −f (xn)
+δ
+Secant method:
+xn+1 = xn −
+δf (xn)
+f (xn + δ) −f (xn)
+Issues:
+▶How to choose δ appropriately?
+▶What is the convergence rate?
+▶How does this affect the overall algorithm?
+4 / 9
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+The Secant Method
+Replace the derivative required by Newton’s Method
+with a numerical approximation
+df
+dx (xn) ≈f (xn + δ) −f (xn)
+δ
+Secant method:
+xn+1 = xn −
+δf (xn)
+f (xn + δ) −f (xn)
+Issues:
+▶How to choose δ appropriately?
+▶What is the convergence rate?
+▶How does this affect the overall algorithm?
+4 / 9
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+Numerical derivatives
+▶Allowing for finite-precision arithmetic we can show
+that the optimal value of δ ∝√eps
+▶eps is the machine precision, typically 10−16, which gives
+roughly 10−8 accuracy for the derivative
+▶In practice δ = 10√eps is often a default value
+5 / 9
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+In practice
+▶The previous method requires an additional function
+evaluation at each step - inefficient
+▶Instead use f (xn−1), the previous iterate
+df
+dx (xn) ≈f (xn) −f (xn−1)
+xn −xn−1
+▶Less accurate (δ larger) but more efficient
+▶Requires two data points to start the algorithm
+6 / 9
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+Secant method
+Secant method
+xn+1 = xn −
+xn −xn−1
+f (xn) −f (xn−1)f (xn)
+▶Order of convergence can be shown to be q =
+√
+5+1
+2
+≈1.618
+▶The performance in practice is similar to Newton’s method
+▶Still lacks robustness
+7 / 9
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+A more robust algorithm
+Dekker’s Method outlined
+1. Define an initial bracket [a0, b0] s.t. f (a0)f (b0) < 0. Here bk is the
+current best solution that minimises |f (bk)|. Define b−1 := a0 as
+the previous best solution.
+2a. For each k, compute two values. One with the secant method:
+sk = bk −
+bk −bk−1
+f (bk) −f (bk−1)f (bk).
+and another as the midpoint mk = (ak + bk)/2.
+8 / 9
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+A more robust algorithm
+Dekker’s Method outlined
+1. Define an initial bracket [a0, b0] s.t. f (a0)f (b0) < 0. Here bk is the
+current best solution that minimises |f (bk)|. Define b−1 := a0 as
+the previous best solution.
+2a. For each k, compute two values. One with the secant method:
+sk = bk −
+bk −bk−1
+f (bk) −f (bk−1)f (bk).
+and another as the midpoint mk = (ak + bk)/2.
+2b. If sk ∈[mk, bk] set bk+1 = sk, otherwise set bk+1 = mk.
+8 / 9
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+A more robust algorithm
+Dekker’s Method outlined
+1. Define an initial bracket [a0, b0] s.t. f (a0)f (b0) < 0. Here bk is the
+current best solution that minimises |f (bk)|. Define b−1 := a0 as
+the previous best solution.
+2a. For each k, compute two values. One with the secant method:
+sk = bk −
+bk −bk−1
+f (bk) −f (bk−1)f (bk).
+and another as the midpoint mk = (ak + bk)/2.
+2b. If sk ∈[mk, bk] set bk+1 = sk, otherwise set bk+1 = mk.
+3. Set new bracket [ak+1, bk+1] as [ak, bk+1] or [bk+1, bk] depending on
+whichever satisfies the bracket condition.
+4. If |f (ak+1)| < |f (bk+1)|, swap ak+1 and bk+1 around.
+5. Test if converged. If not, increment k and iterate from 2.
+8 / 9
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+A more robust algorithm
+Dekker’s Method outlined
+1. Define an initial bracket [a0, b0] s.t. f (a0)f (b0) < 0. Here bk is the
+current best solution that minimises |f (bk)|. Define b−1 := a0 as
+the previous best solution.
+2a. For each k, compute two values. One with the secant method:
+sk = bk −
+bk −bk−1
+f (bk) −f (bk−1)f (bk).
+and another as the midpoint mk = (ak + bk)/2.
+2b. If sk ∈[mk, bk] set bk+1 = sk, otherwise set bk+1 = mk.
+3. Set new bracket [ak+1, bk+1] as [ak, bk+1] or [bk+1, bk] depending on
+whichever satisfies the bracket condition.
+4. If |f (ak+1)| < |f (bk+1)|, swap ak+1 and bk+1 around.
+5. Test if converged. If not, increment k and iterate from 2.
+8 / 9
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 6: Secant Method and Dekker’s method
+A more robust algorithm
+Comments
+▶Requires a search for an initial bracket
+▶Will use (fast) secant whenever possible
+▶Will use robust (slow) bisection
+whenever secant appears unreliable
+9 / 9

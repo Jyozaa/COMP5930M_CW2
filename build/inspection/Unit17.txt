@@ -1,0 +1,132 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+1 / 8
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Solving ODEs with numerical differentiation
+Solving ODEs with numerical differentiation
+Prototype ordinary differential equation (ODE):
+du
+dt = f (u(t), t),
+t > 0
+with initial value u(0) = u0.
+2 / 8
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Solving ODEs with numerical differentiation
+First-order accurate methods
+Basic methods for approximating the time derivative:
+▶Forward (explicit) Euler:
+uk+1 −uk
+∆t
+= f(uk)
+▶Backward (implicit) Euler:
+uk+1 −uk
+∆t
+= f(uk+1)
+3 / 8
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Solving ODEs with numerical differentiation
+First-order accurate methods
+Basic methods for approximating the time derivative:
+▶Forward (explicit) Euler:
+uk+1 −uk
+∆t
+= f(uk)
+▶Backward (implicit) Euler:
+uk+1 −uk
+∆t
+= f(uk+1)
+4 / 8
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Solving ODEs with numerical differentiation
+Second-order accurate methods
+Better methods for accurate solutions:
+▶Trapezoidal rule:
+uk+1 −uk
+∆t
+= 1
+2 f(uk+1) + 1
+2 f(uk)
+▶Implicit midpoint rule:
+uk+1 −uk
+∆t
+= f(1
+2 uk+1 + 1
+2 uk)
+5 / 8
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Examples
+Example problems
+1. Linear test ODE: du
+dt = λu(t) for t > 0, u(0) = u0 and
+Re(λ) < 0.
+2. Harmonic oscillator:
+du1
+dt = u2(t)
+du2
+dt = −u1(t)
+for t > 0, u(0) = 1 and v(0) = 0.
+6 / 8
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Examples
+Example problems
+3. Nonlinear ODE system (“Brusselator”):
+du1
+dt = a + u1(t)2u2(t) −bu1(t) −u1(t)
+du2
+dt = bu1(t) −u1(t)2u2(t)
+for t > 0, u1(0) = u0
+1 and u2(0) = u0
+2, where a, b are positive
+constants. This is a theoretical model for a type of
+autocatalytic reaction in chemistry.
+7 / 8
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 17: Time-stepping methods in Python
+Examples
+Main time-stepping loop
+for k in range( 1, nTimeSteps ):
+# Call the Newton solver for the chosen time-stepping
+# scheme passing the function f(u(t),t) as an argument
+# Current time step
+t = k * dt
+if (solver == "explicitEuler"):
+# No Newton required, just an explicit update step
+u = uPrev + dt * eval(f)(uPrev,t)
+else:
+u = myNewtonSys(solver, "fdJacobian", uPrev, 1e-6, 10,
+f, t, dt, uPrev)
+# Update the initial guess
+u0 = u
+uPrev = u
+8 / 8

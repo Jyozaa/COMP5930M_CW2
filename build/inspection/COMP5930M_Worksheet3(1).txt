@@ -1,0 +1,29 @@
+
+PAGE 1
+Toni Lassila
+School of Computing
+University of Leeds
+Scientific Computation (COMP5930M)
+Worksheet 3 - Newton’s method for systems of equations
+Topics to review: Newton’s method for systems of equations (Units 7 & 8)
+Exercise 1 (easy): Consider the system of two equations:
+sin(cos(x1) + x2) =
+0,
+cos(sin(x2) + x1) =
+0.
+(1)
+a) Compute the exact Jacobian matrix J(x1, x2) for the system of equations (1).
+b) How many solutions does the system of equations (1) have in the range x1 ∈[−3, 3] and x2 ∈[−2, 4]? Use
+a contour plot to visualise the function ϕ(x) = |F(x)|2.
+Exercise 2 (medium): Implement the system of equations (1) and its Jacobian matrix in Python. Solve the
+problem using Newton’s method using different initial guesses. Find an initial guess that converges to each of the
+solutions that you identified previously using graphical analysis.
+Exercise 3 (hard): Let g,h be two differentiable functions Rn →Rn with Jacobian matrices Jg,Jh. Prove that
+the Jacobian of the composed function h(g(x) can be obtained as:
+∂h(g(x))
+∂x
+= ∂h
+∂g
+∂g
+∂x = JhJg
+Page 1 of 1

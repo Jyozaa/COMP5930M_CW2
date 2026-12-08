@@ -1,0 +1,152 @@
+
+PAGE 1
+Toni Lassila
+School of Computing
+University of Leeds
+Scientific Computation (COMP5930M)
+Worksheet 6 - Advanced time-stepping methods
+Topics to review: Unit 16, Unit 17
+Exercise 1 (easy): Solve the differential equation
+1
+u(t)
+du
+dt + sin(u(t)) = 0
+using implicit Euler’s method with the time-step ∆t = 0.01 from u(0) = 1. What is the value of the numerical
+solution u at the final time T = 1?
+Exercise 2 (normal): Implement the BDF-2 method:
+3uk+1 −4uk + uk−1
+2∆t
+= f(uk+1)
+using the code fom Unit 16 as a starting point. You will need to add support for storing two previous solutions uk
+and uk−1. For the first time-step, use implicit Euler so that the user only needs to provide one initial vector.
+Use BDF-2 to solve the harmonic oscillator problem:
+du1
+dt = u2(t)
+du2
+dt = −u1(t)
+for t > 0, u(0) = 1 and v(0) = 0 with time-step ∆t = 0.04π ≈. What is the value of the solution (u1, u2) at the
+final time T = 2π? Does this method conserve numerical energy?
+Exercise 3 (hard): The general formula for the single-step Runge-Kutta method with s stages is:
+ki =
+f(tk + ci∆t, uk + ∆t
+s
+X
+j=1
+aijkj),
+i = 1, . . . , s
+(stage i)
+uk+1 =
+uk + ∆t
+s
+X
+i=1
+biki
+(update)
+As any RK method is uniquely determined by the coefficients a,b,c, it can be represented in table form (here for
+a method with six stages) as:
+Page 1 of 2
+
+
+PAGE 2
+c1
+a11
+a12
+a13
+a14
+a15
+a16
+c2
+a21
+a22
+a23
+a24
+a25
+a26
+c3
+a31
+a32
+a33
+a34
+a35
+a36
+c4
+a41
+a42
+a43
+a44
+a45
+a46
+c5
+a51
+a52
+a53
+a54
+a55
+a56
+c6
+a61
+a62
+a63
+a64
+a65
+a66
+b1
+b2
+b3
+b4
+b5
+b6
+which is called the Butcher array formulation. One popular time-stepping method is the explicit Runge-Kutta (RK4)
+-method with coefficients:
+0
+0
+0
+0
+0
+0
+0
+1/4
+1/4
+0
+0
+0
+0
+0
+3/8
+3/32
+9/32
+0
+0
+0
+0
+12/13
+1932/2197
+−7200/2197
+7296/2197
+0
+0
+0
+1
+439/216
+−8
+3680/513
+−845/4104
+0
+0
+1/2
+−8/27
+2
+−3544/2565
+1859/4104
+−11/40
+0
+16/135
+0
+6656/12825
+28561/56430
+−9/50
+2/55
+Implement the RK4 method and solve the linear ODE problem du
+dt = λu(t) with λ = −10. Find the largest ∆t for
+which the RK4 problem remains numerically stable (Hint: Try five steps with step sizes ∆t = 0.1, ∆t = 0.2 etc.)
+Page 2 of 2

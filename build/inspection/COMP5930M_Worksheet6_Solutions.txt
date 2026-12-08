@@ -1,0 +1,441 @@
+CELL 0 markdown
+COMP5930M Scientific Computation - Worksheet 6  \\
+Advanced time-stepping methods
+
+CELL 1 markdown
+**Exercise 1:**
+
+CELL 2 code
+from math import sin
+
+def f1( u, t ):
+  f = -sin(u) * u
+  return f
+
+CELL 3 markdown
+To simplify the Newton implementation, we will use the finite-difference Jacobian algorithm:
+
+CELL 4 code
+import numpy as np
+import copy
+
+def fdJacobian(x,n,fnon,F0,*fnonargs):
+
+  J = np.zeros((n,n), dtype=np.float64)
+  h = 10e-8
+
+  for k in range(0,n):
+    xb = copy.deepcopy(x)
+    xb[k] = xb[k] + h
+
+    F = eval(fnon)(xb,*fnonargs)
+
+    for i in range(0,n):
+        J[i,k] = (F[i] - F0[i]) / h
+
+  return J
+
+CELL 5 markdown
+We now introduce the main time-stepping for solving these ODEs:
+
+CELL 6 code
+import math
+
+def ODEsolver( f, solver, dt, T, u0 ):
+
+  # Implicit Euler in time, finite difference in space
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  f      - nonlinear function u'(t) = f(u(t),t)
+  #         solver - defines with time-stepping method to use
+  #         dt     - time-step
+  #         T      - final time
+  #         u0     - initial value
+  # Output: u      - discrete solution vector(s)
+
+  nTimeSteps = math.ceil(T/dt)
+  n = u0.size
+
+  # Prepare solution vector(s)
+  sols = np.zeros((n,nTimeSteps+1), dtype=np.float64)
+
+  # Initialise with the initial values
+  uPrev = u0
+
+  for m in range(0,n):
+    sols[m,0] = u0[m]
+
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+
+    # Call the Newton solver for the chosen time-stepping scheme passing the
+    # function f(u(t),t) as an argument
+
+    # Current time step
+    t = k * dt
+
+    if (solver == "explicitEuler"):
+      # No Newton required, just an explicit update step
+      u = uPrev + dt * eval(f)(uPrev,t)
+
+    else:
+      # Call Newton to solve the nonlinear system
+      u = myNewtonSys(solver, "fdJacobian", uPrev, 1e-6, 10, f, t, dt, uPrev)
+
+    # Update the initial guess
+    u0 = u
+    uPrev = u
+
+    for m in range(0,n):
+      sols[m,k+1] = u[m]
+
+  return sols;
+
+CELL 7 markdown
+The Newton solver remains similar to before:
+
+CELL 8 code
+import numpy as np
+from numpy.linalg import norm
+
+def myNewtonSys(fnon, jac, x0, tol, maxk, *fnonargs):
+    # fnon     - name of the nonlinear function f(x)
+    # jac      - name of the Jacobian function J(x)
+    # x0       - initial guess for the solution x0
+    # tol      - stopping tolerance for Newton's iteration
+    # maxk     - maximum number of Newton iterations before stopping
+    # fnonargs - optional arguments that will be passed to the nonlinear function (useful for additional function parameters)
+
+    k = 0
+    x = x0
+
+    F = eval(fnon)(x,*fnonargs)
+    n = F.size
+
+    # Main Newton loop
+    while (norm(F,2) > tol and k <= maxk):
+        # Evaluate Jacobian matrix
+        J = eval(jac)(x,n,fnon,F,*fnonargs)
+
+        # Take Newton step by solving the tangent problem
+        delta = np.linalg.solve(J,-F)
+        x = x + delta
+
+        F = eval(fnon)(x,*fnonargs)
+
+        k += 1
+
+    if (k >= maxk):
+        print('Not converged')
+    else:
+        return x
+
+CELL 9 markdown
+Use the previous implementation of implicit Euler:
+
+CELL 10 code
+def implicitEuler(u, fun, t, dt, uPrev):
+  # F(u) = (u - uPrev) / dt - f(u) = 0
+  n = u.size
+  f = eval(fun)(u, t+dt)
+  F = (u-uPrev)/dt - f
+  return(F)
+
+CELL 11 markdown
+We now solve the problem with a time-step of $\Delta t=0.01$.
+
+CELL 12 code
+u1 = ODEsolver( "f1", "implicitEuler", 0.01, 1, np.array([1.]));
+
+OUTPUT
+<ipython-input-225-41e1cf02e98f>:4: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  f = -sin(u) * u
+
+
+CELL 13 code
+from matplotlib import pyplot as plt
+import numpy as np
+%matplotlib inline
+t1 = np.linspace(0, 1, 101)
+fig=plt.figure()
+ax=fig.add_axes([0,0,1,1])
+ax.plot(t1, u1.flatten(), label="IE (dt=0.01)", marker='s', c='b', ls='-')
+ax.set_xlabel('t')
+ax.set_ylabel('u(t)')
+ax.legend()
+plt.show()
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 14 markdown
+We can print the final value at $u(1)$:
+
+CELL 15 code
+print(u1[0,-1])
+
+OUTPUT
+0.523875008779595
+
+
+CELL 16 markdown
+**Exercise 2:** Use the previously defined harmonic oscillator problem:
+
+CELL 17 code
+import numpy as np
+
+def periodicODE( u, t ):
+  f = np.zeros((2,1), dtype=np.float64)
+  f[0] = u[1]
+  f[1] = -u[0]
+  return(f)
+
+CELL 18 markdown
+Implement the BDF-2 method with fallback to implicit Euler if only one previous solution provided:
+
+CELL 19 code
+def BDF2(u, fun, t, dt, uPrev, uPrev2 = None):
+  n = u.size
+  if (uPrev2 is None):
+    # Use implicit Euler if only one previous value provided
+    f = (u - uPrev) / dt - eval(fun)(u,t+dt)
+  else:
+    f = (3*u - 4*uPrev + uPrev2) / (2*dt) - eval(fun)(u,t+dt)
+  return(f)
+
+CELL 20 markdown
+We need to modify the ODE solver to allow for multi-step methods:
+
+CELL 21 code
+def ODEsolverBDF2( f, dt, T, u0 ):
+
+  # BFD2 solver
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  f      - nonlinear function u'(t) = f(u(t),t)
+  #         solver - defines with time-stepping method to use
+  #         dt     - time-step
+  #         T      - final time
+  #         u0     - initial value
+  # Output: u      - discrete solution vector(s)
+
+  nTimeSteps = math.ceil(T/dt)
+  n = u0.size
+
+  # Prepare solution vector(s)
+  sols = np.zeros((n,nTimeSteps+1), dtype=np.float64)
+
+  # Initialise with the initial values
+  uPrev = u0
+
+  for m in range(0,n):
+    sols[m,0] = u0[m]
+
+  uPrev2 = None
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+
+    # Call the Newton solver for the chosen time-stepping scheme passing the
+    # function f(u(t),t) as an argument
+
+    # Current time step
+    t = k * dt
+
+    # Call Newton to solve the nonlinear system
+    u = myNewtonSys("BDF2", "fdJacobian", uPrev, 1e-6, 10, f, t, dt, uPrev, uPrev2)
+
+    # Update the initial guess and the previous solution(s)
+    u0 = u
+    uPrev2 = uPrev
+    uPrev = u
+
+    for m in range(0,n):
+      sols[m,k+1] = u[m]
+
+  return sols;
+
+CELL 22 code
+u2 = ODEsolverBDF2( "periodicODE", 2.*math.pi*0.02, 2.*math.pi, np.array([[1.], [0.]]));
+
+OUTPUT
+<ipython-input-235-b06f196eb8f1>:23: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  sols[m,0] = u0[m]
+<ipython-input-226-431aa754de6e>:16: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  J[i,k] = (F[i] - F0[i]) / h
+<ipython-input-235-b06f196eb8f1>:45: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  sols[m,k+1] = u[m]
+
+
+CELL 23 code
+from matplotlib import pyplot as plt
+import numpy as np
+%matplotlib inline
+
+fig=plt.figure()
+ax=fig.add_axes([-1,-1,1,1])
+ax.plot(u2[0], u2[1], label="BDF-2 (dt=0.01)",  c='r', ls='-')
+ax.set_xlabel('t')
+ax.set_ylabel('u(t)')
+ax.legend()
+ax.set(title="BDF-2 method (second order accurate)", aspect=1, xticks=[], yticks=[])
+plt.show()
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 24 code
+print(u2[0,-1],u2[1,-1])
+
+OUTPUT
+0.9851113905536728 0.030997979650607715
+
+
+CELL 25 markdown
+While this method is second order and more accurate and unconditionally A-stable, it is not symplectic and thus will not exactly conserve numerical energy.
+
+CELL 26 markdown
+**Exercise 3:** The RK4 method is explicit and so can be implemented by computing each of the $s$ stages $k_i$ in serial:
+
+CELL 27 code
+def RK4(u, fun, t, dt):
+  n = u.size
+
+  a = np.array([[0,                  0,          0,         0,      0, 0],
+                [1/4,                0,          0,         0,      0, 0],
+                [3/32,            9/32,          0,         0,      0, 0],
+                [1932/2197, -7200/2197,  7296/2197,         0,      0, 0],
+                [439/216,           -8,   3680/513, -845/4104,      0, 0],
+                [-8/27,              2, -3544/2565, 1859/4104, -11/40, 0]], np.float64)
+  b = np.array([16./135., 0., 6656./12825., 28561./56430., -9./50., 2./55.], np.float64)
+  c = np.array([0., 1./4., 3./8., 12./13., 1., 1./2.], np.float64)
+
+  # Since this is an explicit RK scheme, the stages can be computed serially
+  k = np.array([0,0,0,0,0,0], np.float64)
+  k[0] = eval(fun)(u, t + c[0]*dt)                                                                                      # Compute the first RK stage
+  k[1] = eval(fun)(u + dt*a[1,0]*k[0], t + c[1]*dt)                                                                     # Compute the second RK stage
+  k[2] = eval(fun)(u + dt*a[2,0]*k[0] + dt*a[2,1]*k[1], t + c[2]*dt)                                                    # Compute the third RK stage
+  k[3] = eval(fun)(u + dt*a[3,0]*k[0] + dt*a[3,1]*k[1] + dt*a[3,2]*k[2], t + c[3]*dt)                                   # Compute the fourth RK stage
+  k[4] = eval(fun)(u + dt*a[4,0]*k[0] + dt*a[4,1]*k[1] + dt*a[4,2]*k[2] + dt*a[4,3]*k[3], t + c[4]*dt)                  # Compute the fifth RK stage
+  k[5] = eval(fun)(u + dt*a[5,0]*k[0] + dt*a[5,1]*k[1] + dt*a[5,2]*k[2] + dt*a[5,3]*k[3] + dt*a[5,4]*k[4], t + c[5]*dt) # Compute the sixth RK stage
+
+  f = 0
+
+  for i in range(0,6):
+    f = f + b[i]*k[i]
+
+  return(f)
+
+CELL 28 code
+def ODEsolverRK4( f, dt, T, u0 ):
+
+  # BFD2 solver
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  f      - nonlinear function u'(t) = f(u(t),t)
+  #         solver - defines with time-stepping method to use
+  #         dt     - time-step
+  #         T      - final time
+  #         u0     - initial value
+  # Output: u      - discrete solution vector(s)
+
+  nTimeSteps = math.ceil(T/dt)
+  n = u0.size
+
+  # Prepare solution vector(s)
+  sols = np.zeros((n,nTimeSteps+1), dtype=np.float64)
+
+  # Initialise with the initial values
+  uPrev = u0
+
+  for m in range(0,n):
+    sols[m,0] = u0[m]
+
+  uPrev2 = None
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+    # Call the Newton solver for the chosen time-stepping scheme passing the
+    # function f(u(t),t) as an argument
+
+    # Current time step
+    t = k * dt
+
+    # Explicit update step
+    u = uPrev + dt * RK4(uPrev, f, t, dt)
+
+    # Update the initial guess and the previous solution(s)
+    u0 = u
+    uPrev = u
+
+    for m in range(0,n):
+      sols[m,k+1] = u[m]
+
+  return sols;
+
+CELL 29 markdown
+We now solve the linear ODE with $\lambda=-10$ so different time-steps $\Delta t$:
+
+CELL 30 code
+def linearODE( u, t ):
+  f = -10 * u
+  return f
+
+CELL 31 code
+u1 = ODEsolverRK4( "linearODE", 0.2, 0.2*5, np.array([1.]));
+u2 = ODEsolverRK4( "linearODE", 0.25, 0.25*5, np.array([1.]));
+u3 = ODEsolverRK4( "linearODE", 0.3, 0.3*5, np.array([1.]));
+
+OUTPUT
+<ipython-input-239-5ac3f8bf6777>:15: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[0] = eval(fun)(u, t + c[0]*dt)                                                                                      # Compute the first RK stage
+<ipython-input-239-5ac3f8bf6777>:16: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[1] = eval(fun)(u + dt*a[1,0]*k[0], t + c[1]*dt)                                                                     # Compute the second RK stage
+<ipython-input-239-5ac3f8bf6777>:17: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[2] = eval(fun)(u + dt*a[2,0]*k[0] + dt*a[2,1]*k[1], t + c[2]*dt)                                                    # Compute the third RK stage
+<ipython-input-239-5ac3f8bf6777>:18: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[3] = eval(fun)(u + dt*a[3,0]*k[0] + dt*a[3,1]*k[1] + dt*a[3,2]*k[2], t + c[3]*dt)                                   # Compute the fourth RK stage
+<ipython-input-239-5ac3f8bf6777>:19: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[4] = eval(fun)(u + dt*a[4,0]*k[0] + dt*a[4,1]*k[1] + dt*a[4,2]*k[2] + dt*a[4,3]*k[3], t + c[4]*dt)                  # Compute the fifth RK stage
+<ipython-input-239-5ac3f8bf6777>:20: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  k[5] = eval(fun)(u + dt*a[5,0]*k[0] + dt*a[5,1]*k[1] + dt*a[5,2]*k[2] + dt*a[5,3]*k[3] + dt*a[5,4]*k[4], t + c[5]*dt) # Compute the sixth RK stage
+
+
+CELL 32 code
+from matplotlib import pyplot as plt
+import numpy as np
+%matplotlib inline
+t1 = np.linspace(0, 0.2*5, 6)
+t2 = np.linspace(0, 0.25*5, 6)
+t3 = np.linspace(0, 0.3*5, 6)
+fig=plt.figure()
+ax=fig.add_axes([0,0,1,1])
+ax.plot(t1, u1.flatten(), label="RK4 (dt=0.2)", c='b', ls='-')
+ax.plot(t2, u2.flatten(), label="RK4 (dt=0.25)", c='r', ls='-')
+ax.plot(t3, u3.flatten(), label="RK4 (dt=0.3)", c='k', ls='-')
+ax.plot(t1, np.exp(-10*t1), label="Exact solution")
+ax.set_xlabel('t')
+ax.set_ylabel('u(t)')
+ax.legend()
+ax.set(title="RK4 method (fourth order accurate)", aspect=1, xticks=[], yticks=[])
+plt.show()
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 33 markdown
+While the solutions don't become fully unstable, we can already see oscillations that indicate the loss of stability for $\Delta t = 0.25$. In fact,the A-stability region in the complex plane can be plotted by knowing that the stability function is:
+
+$$
+R(z) = 1  + z + \frac{1}{2} z^2 + \frac{1}{6} z^3 + \frac{1}{24} z^4
+$$
+
+which gives the stability region:
+
+CELL 34 markdown
+
+![rk4stab.png]([embedded figure])
+
+CELL 35 markdown
+From the stability plot, we can read that the RK4 method becomes unstable when $z = \lambda \Delta t < -2.75$, or when $\Delta t> 0.275$.

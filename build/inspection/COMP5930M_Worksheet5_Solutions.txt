@@ -1,0 +1,2987 @@
+CELL 0 markdown
+COMP5930M Scientific Computation - Worksheet 5  \\
+Stability and convergence order of numerical solution methods
+
+CELL 1 markdown
+The Fisher equation is: find $u(x,t)$ in $(a,b) \times (0,T)$ s.t.
+
+$$
+\frac{\partial u}{\partial t} = u \frac{\partial^2 u}{\partial  x^2} + u (1-u)
+$$
+where the initial value $u(x,0) = u_0(x)$ and the boundary conditions $u(a,t) = \alpha$ and $u(b,t) = \beta$ are specified to fix a unique solution to the PDE.
+
+We will need our previous implementation of Newton's method for systems:
+
+CELL 2 code
+import numpy as np
+from numpy.linalg import norm
+
+def myNewtonSys(fnon, jac, x0, tol, maxk, *fnonargs):
+    # fnon     - name of the nonlinear function f(x)
+    # jac      - name of the Jacobian function J(x)
+    # x0       - initial guess for the solution x0
+    # tol      - stopping tolerance for Newton's iteration
+    # maxk     - maximum number of Newton iterations before stopping
+    # fnonargs - optional arguments that will be passed to the nonlinear function (useful for additional function parameters)
+
+    k = 0
+    x = x0
+
+    F = eval(fnon)(x,*fnonargs)
+    n = F.size
+
+    print(' k    f(xk)')
+
+    # Main Newton loop
+    while (norm(F,2) > tol and k <= maxk):
+        # Evaluate Jacobian matrix
+        J = eval(jac)(x,n,fnon,F,*fnonargs)
+
+        # Take Newton step by solving the tangent problem
+        delta = np.linalg.solve(J,-F)
+        x = x + delta
+
+        F = eval(fnon)(x,*fnonargs)
+
+        print('{0:2.0f}  {1:2.2e}'.format(k, norm(F,2)))
+        k += 1
+
+    if (k >= maxk):
+        print('Not converged')
+    else:
+        return x
+
+CELL 3 markdown
+Since the Fisher equation is a time-dependent initial-value problem, we need to define the initial value of the function $u(x,0) = u_0(x)$.
+
+CELL 4 code
+import numpy as np
+
+def initialData( m ):
+
+  # Initial solution profile
+  # Input: grid size m
+  # Output: initial condition u
+
+  # spatial domain endpoints
+  xL = 0
+  xR = 1
+
+  h = (xR - xL) / (m-1)                      # mesh size
+  x = np.linspace(xL, xR, m).reshape((m, 1)) # grid points
+
+  v = 0.4 + 0.2 * np.exp(-40 * (x - 0.5)**2)
+  #v = 0.6 + 0.2 * np.tanh(20 * (x - 0.5))
+
+  uL = v[0]   # boundary conditions
+  uR = v[m-1]
+
+  return v
+
+CELL 5 markdown
+**Exercise 1:** The explicit Euler -method implementation is slightly different as there is a time-stepping loop, but no equation to solve. The function fisherFDM_Explicit instead returns the increment $f$ of the explicit equation:
+
+$$
+u^{k+1} = u^k + \Delta t f(u^k).
+$$
+
+CELL 6 code
+def fisherFDM_Explicit( uOld, h ):
+
+  # Increment function for explicit time-stepping
+  # Input: u     - current solution values (dimension (m-2) x 1)
+  #        uOld  - previous solution (dimension m x 1)
+  #        h     - spatial grid size
+  #        alpha - boundary value of u(a,t) at left end-point
+  #        beta  - boundary value of u(b,t) at right end-point
+  # Output: f    - nonlinear functions evaluated at u
+
+  m = uOld.size             # grid size
+  f = np.zeros((m,1), dtype=np.float64)
+
+  # Boundary condition at the left boundary should remain fixed
+  f[0] = 0
+
+  # Difference equations must hold in each internal node
+  for i in range(1,m-1):
+    f[i] = - uOld[i] * ( uOld[i+1] - 2*uOld[i] + uOld[i-1] ) / h**2 - uOld[i] * ( 1 - uOld[i] )
+
+  # Boundary condition at the right boundary should remain fixed
+  f[m-1] = 0
+
+  return f
+
+CELL 7 markdown
+This can now be used to modify our time-steppnig loop:
+
+CELL 8 code
+def fisherModel_Explicit( dtIn, nTimeSteps, mIn ):
+
+  # Explicit Euler in time, finite difference in space
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  dtIn       - time step size
+  #         nTimeSteps - number of time steps
+  #         mIn        - grid dimension
+  # Output: sols       - array of solution vectors u^k
+
+  dt = dtIn   # time step size
+  m = mIn     # dimension of spatial mesh for [X1,X2]
+  h = 1/(m-1) # grid size
+
+  # Initialise the solution at t=0 and use it as an initial guess for Newton
+  uOld = initialData( m )
+  u0 = uOld
+
+  # Set boundary conditions equal to those for the initial data
+  alpha = uOld[0]
+  beta = uOld[m-1]
+
+  # Create an array for the solutions in time
+  sols = []
+  sols.append(uOld)
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+    print('Time step: {0:1.0f}'.format(k))
+
+    # Use previous time step as the Newton initial guess
+    u0 = uOld
+
+    # Increment the solution using an explicit Euler -step
+    u = u0 + dt * fisherFDM_Explicit(uOld, h)
+
+    # Update the previous time step
+    uOld = u
+
+    # Store the solution vector
+    sols.append(copy.copy(uOld))
+
+  # Return solution at the end
+  return sols;
+
+CELL 9 markdown
+By solving the problem with either $\Delta t =10^{-3}$ or $\Delta t =5 \times 10^{-4}$, we observe blow-up of the solution in only a few time-steps.
+
+CELL 10 code
+sols = fisherModel_Explicit( 0.0005, 10, 100 )
+
+OUTPUT
+Time step: 0
+Time step: 1
+Time step: 2
+Time step: 3
+Time step: 4
+Time step: 5
+Time step: 6
+Time step: 7
+Time step: 8
+Time step: 9
+
+
+CELL 11 code
+from matplotlib import pyplot as plt
+import numpy as np
+%matplotlib inline
+x=np.linspace(0, 1, 100)
+
+fig=plt.figure()
+ax=fig.add_axes([0,0.4,1,0.6])
+for t in range(0,10):
+  ax.plot(x,sols[t])
+ax.set_xlabel('x')
+ax.set_ylabel('u(x,t)')
+
+OUTPUT
+Text(0, 0.5, 'u(x,t)')
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 12 code
+sols = fisherModel_Explicit( 0.0001, 10, 100 )
+
+OUTPUT
+Time step: 0
+Time step: 1
+Time step: 2
+Time step: 3
+Time step: 4
+Time step: 5
+Time step: 6
+Time step: 7
+Time step: 8
+Time step: 9
+
+
+CELL 13 markdown
+Only with $\Delta t=10^{-4}$ do we get a stable numerical solution.
+
+CELL 14 code
+from matplotlib import pyplot as plt
+import numpy as np
+%matplotlib inline
+x=np.linspace(0, 1, 100)
+
+fig=plt.figure()
+ax=fig.add_axes([0,0.4,1,0.6])
+for t in range(0,10):
+  ax.plot(x,sols[t])
+ax.set_xlabel('x')
+ax.set_ylabel('u(x,t)')
+
+OUTPUT
+Text(0, 0.5, 'u(x,t)')
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 15 markdown
+Note here $h=0.01$ so that $\Delta t = h^2$ was required for stability. In fact, a typical stability requirement for explicit methods applied to PDE's with diffusion-like terms is that $\Delta t \leq C h^2$ where $C > 0$ is some constant. The more spatial accuracy we want for the solution, the smaller must be the time-step used in an explicit method. This limits the usefulness of explicit time-stepping methods for many physical problems.
+
+CELL 16 markdown
+**Exercise 2:** First we reintroduce the implicit solver for the Fisher equation. The main part of the implementation is the discrete system of equations $F(u^{k},u^{k-1}) =0$:
+
+$$
+\frac{u_i^{k}-u_i^{k-1}}{\Delta t} - u_i^k \left( \frac{u_{i+1}^{k} -2 u_i^{k}+u_{i-1}^{k}}{h^2} \right) - u_i^{k}(1-u_i^{k}) = 0.
+$$
+
+These equations need to be solved for each $u^k$ given the solution vector at the previous time step $u^{k-1}$ (uOld).
+
+Boundary conditions are explicited at the nodes $x_1$ and $x_m$ so we only need to solve the equations for $i=2,3,\ldots,m-1$.
+
+CELL 17 code
+def fisherFDM( u, uOld, dt, h, alpha, beta ):
+
+  # Nonlinear residual function
+  # Input: u     - current solution values (dimension (m-2) x 1)
+  #        uOld  - previous solution (dimension m x 1)
+  #        dt    - time-step
+  #        h     - spatial grid size
+  #        alpha - boundary value of u(a,t) at left end-point
+  #        beta  - boundary value of u(b,t) at right end-point
+  # Output: f    - nonlinear functions evaluated at u
+
+  m = uOld.size             # grid size
+  f = np.zeros((m,1), dtype=np.float64)
+
+  # Boundary condition at the left boundary is: u(a) - alpha = 0
+  f[0] = u[0] - alpha
+
+  # Difference equations must hold in each internal node
+  for i in range(1,m-1):
+    f[i] = ( u[i] - uOld[i] ) / dt - u[i] * ( u[i+1] - 2*u[i] + u[i-1] ) / h**2 - u[i] * ( 1 - u[i] )
+
+  # Boundary condition at the right boundary is: u(b) - beta = 0
+  f[m-1] = u[m-1] - beta
+
+  return f
+
+CELL 18 markdown
+To simplify the Newton implementation, we will use the finite-difference Jacobian algorithm:
+
+CELL 19 code
+import numpy as np
+import copy
+
+def fdJacobian(x,n,fnon,F0,*fnonargs):
+  J = np.zeros((n,n), dtype=np.float64)
+  h = 10e-8
+
+  for k in range(0,n):
+    xb = copy.copy(x)
+    xb[k] = xb[k] + h
+
+    F = eval(fnon)(xb,*fnonargs)
+
+    for i in range(0,n):
+        J[i,k] = (F[i] - F0[i]) / h
+
+  return J
+
+CELL 20 markdown
+Now we have everything we need to introduce the main time-stepping loop. Instead of returning the solution vector, we will compute the mean value of the solution at the final time $T$:
+
+CELL 21 code
+def fisherModel( dtIn, nTimeSteps, mIn ):
+
+  # Implicit Euler in time, finite difference in space
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  dtIn       - time step size
+  #         nTimeSteps - number of time steps
+  #         mIn        - grid dimension
+  # Output: sols       - array of solution vectors u^k
+
+  dt = dtIn   # time step size
+  m = mIn     # dimension of spatial mesh for [X1,X2]
+  h = 1/(m-1) # grid size
+
+  # Initialise the solution at t=0 and use it as an initial guess for Newton
+  uOld = initialData( m )
+  u0 = uOld
+
+  # Set boundary conditions equal to those for the initial data
+  alpha = uOld[0]
+  beta = uOld[m-1]
+
+  # Create an array for the solutions in time
+  sols = []
+  sols.append(uOld)
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+    print('Time step: {0:1.0f}'.format(k))
+
+    # Use previous time step as the Newton initial guess
+    u0 = uOld
+
+    # Call the Newton solver
+    u = myNewtonSys("fisherFDM", "fdJacobian", u0, 1e-6, 10, uOld, dt, h, alpha, beta)
+
+    # Update the previous time step
+    uOld = u
+
+    # Store the solution vector
+    sols.append(copy.copy(uOld))
+
+  # Return average value of solution at the end
+  return (np.sum(u) / m)
+
+CELL 22 markdown
+We start by solving the Fisher problem for different time step sizes.
+
+CELL 23 code
+tim_avg= []
+for tPts in [0.02, 0.01, 0.005, 0.0025, 0.00125]:
+  tim_avg.append( fisherModel( tPts, int(0.2/tPts), 100 ) )
+
+OUTPUT
+Time step: 0
+ k    f(xk)
+
+
+OUTPUT
+<ipython-input-4-52293a065de7>:15: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  J[i,k] = (F[i] - F0[i]) / h
+
+
+OUTPUT
+ 0  1.56e+00
+ 1  5.80e-03
+ 2  1.28e-07
+Time step: 1
+ k    f(xk)
+ 0  2.45e-01
+ 1  1.43e-04
+ 2  2.06e-09
+Time step: 2
+ k    f(xk)
+ 0  5.57e-02
+ 1  7.55e-06
+ 2  1.42e-10
+Time step: 3
+ k    f(xk)
+ 0  1.57e-02
+ 1  8.34e-07
+Time step: 4
+ k    f(xk)
+ 0  5.09e-03
+ 1  1.82e-07
+Time step: 5
+ k    f(xk)
+ 0  1.91e-03
+ 1  5.91e-08
+Time step: 6
+ k    f(xk)
+ 0  8.39e-04
+ 1  2.45e-08
+Time step: 7
+ k    f(xk)
+ 0  4.23e-04
+ 1  1.23e-08
+Time step: 8
+ k    f(xk)
+ 0  2.40e-04
+ 1  7.20e-09
+Time step: 9
+ k    f(xk)
+ 0  1.51e-04
+ 1  4.79e-09
+Time step: 0
+ k    f(xk)
+ 0  9.02e-01
+ 1  1.01e-03
+ 2  8.20e-09
+Time step: 1
+ k    f(xk)
+ 0  2.34e-01
+ 1  6.56e-05
+ 2  5.52e-10
+Time step: 2
+ k    f(xk)
+ 0  7.94e-02
+ 1  7.36e-06
+ 2  7.36e-11
+Time step: 3
+ k    f(xk)
+ 0  3.23e-02
+ 1  1.32e-06
+ 2  1.65e-11
+Time step: 4
+ k    f(xk)
+ 0  1.47e-02
+ 1  3.68e-07
+Time step: 5
+ k    f(xk)
+ 0  7.12e-03
+ 1  1.40e-07
+Time step: 6
+ k    f(xk)
+ 0  3.61e-03
+ 1  6.37e-08
+Time step: 7
+ k    f(xk)
+ 0  1.90e-03
+ 1  3.18e-08
+Time step: 8
+ k    f(xk)
+ 0  1.04e-03
+ 1  1.71e-08
+Time step: 9
+ k    f(xk)
+ 0  6.06e-04
+ 1  9.75e-09
+Time step: 10
+ k    f(xk)
+ 0  3.72e-04
+ 1  5.94e-09
+Time step: 11
+ k    f(xk)
+ 0  2.40e-04
+ 1  3.84e-09
+Time step: 12
+ k    f(xk)
+ 0  1.63e-04
+ 1  2.62e-09
+Time step: 13
+ k    f(xk)
+ 0  1.15e-04
+ 1  1.87e-09
+Time step: 14
+ k    f(xk)
+ 0  8.44e-05
+ 1  1.40e-09
+Time step: 15
+ k    f(xk)
+ 0  6.44e-05
+ 1  1.09e-09
+Time step: 16
+ k    f(xk)
+ 0  5.10e-05
+ 1  8.82e-10
+Time step: 17
+ k    f(xk)
+ 0  4.19e-05
+ 1  7.38e-10
+Time step: 18
+ k    f(xk)
+ 0  3.54e-05
+ 1  6.34e-10
+Time step: 19
+ k    f(xk)
+ 0  3.07e-05
+ 1  5.56e-10
+Time step: 0
+ k    f(xk)
+ 0  4.31e-01
+ 1  1.14e-04
+ 2  5.19e-10
+Time step: 1
+ k    f(xk)
+ 0  1.69e-01
+ 1  1.66e-05
+ 2  8.39e-11
+Time step: 2
+ k    f(xk)
+ 0  7.75e-02
+ 1  3.45e-06
+ 2  1.99e-11
+Time step: 3
+ k    f(xk)
+ 0  4.01e-02
+ 1  9.72e-07
+Time step: 4
+ k    f(xk)
+ 0  2.26e-02
+ 1  3.59e-07
+Time step: 5
+ k    f(xk)
+ 0  1.36e-02
+ 1  1.66e-07
+Time step: 6
+ k    f(xk)
+ 0  8.58e-03
+ 1  9.00e-08
+Time step: 7
+ k    f(xk)
+ 0  5.60e-03
+ 1  5.40e-08
+Time step: 8
+ k    f(xk)
+ 0  3.74e-03
+ 1  3.44e-08
+Time step: 9
+ k    f(xk)
+ 0  2.54e-03
+ 1  2.27e-08
+Time step: 10
+ k    f(xk)
+ 0  1.74e-03
+ 1  1.53e-08
+Time step: 11
+ k    f(xk)
+ 0  1.21e-03
+ 1  1.05e-08
+Time step: 12
+ k    f(xk)
+ 0  8.47e-04
+ 1  7.29e-09
+Time step: 13
+ k    f(xk)
+ 0  6.00e-04
+ 1  5.14e-09
+Time step: 14
+ k    f(xk)
+ 0  4.30e-04
+ 1  3.68e-09
+Time step: 15
+ k    f(xk)
+ 0  3.13e-04
+ 1  2.68e-09
+Time step: 16
+ k    f(xk)
+ 0  2.31e-04
+ 1  1.98e-09
+Time step: 17
+ k    f(xk)
+ 0  1.74e-04
+ 1  1.49e-09
+Time step: 18
+ k    f(xk)
+ 0  1.33e-04
+ 1  1.14e-09
+Time step: 19
+ k    f(xk)
+ 0  1.03e-04
+ 1  8.89e-10
+Time step: 20
+ k    f(xk)
+ 0  8.17e-05
+ 1  7.05e-10
+Time step: 21
+ k    f(xk)
+ 0  6.56e-05
+ 1  5.68e-10
+Time step: 22
+ k    f(xk)
+ 0  5.34e-05
+ 1  4.65e-10
+Time step: 23
+ k    f(xk)
+ 0  4.40e-05
+ 1  3.86e-10
+Time step: 24
+ k    f(xk)
+ 0  3.68e-05
+ 1  3.24e-10
+Time step: 25
+ k    f(xk)
+ 0  3.11e-05
+ 1  2.76e-10
+Time step: 26
+ k    f(xk)
+ 0  2.67e-05
+ 1  2.38e-10
+Time step: 27
+ k    f(xk)
+ 0  2.31e-05
+ 1  2.08e-10
+Time step: 28
+ k    f(xk)
+ 0  2.03e-05
+ 1  1.84e-10
+Time step: 29
+ k    f(xk)
+ 0  1.80e-05
+ 1  1.65e-10
+Time step: 30
+ k    f(xk)
+ 0  1.62e-05
+ 1  1.49e-10
+Time step: 31
+ k    f(xk)
+ 0  1.47e-05
+ 1  1.36e-10
+Time step: 32
+ k    f(xk)
+ 0  1.35e-05
+ 1  1.25e-10
+Time step: 33
+ k    f(xk)
+ 0  1.24e-05
+ 1  1.16e-10
+Time step: 34
+ k    f(xk)
+ 0  1.16e-05
+ 1  1.09e-10
+Time step: 35
+ k    f(xk)
+ 0  1.08e-05
+ 1  1.02e-10
+Time step: 36
+ k    f(xk)
+ 0  1.02e-05
+ 1  9.63e-11
+Time step: 37
+ k    f(xk)
+ 0  9.64e-06
+ 1  9.12e-11
+Time step: 38
+ k    f(xk)
+ 0  9.14e-06
+ 1  8.66e-11
+Time step: 39
+ k    f(xk)
+ 0  8.68e-06
+ 1  8.24e-11
+Time step: 0
+ k    f(xk)
+ 0  1.73e-01
+ 1  8.74e-06
+ 2  2.46e-11
+Time step: 1
+ k    f(xk)
+ 0  9.29e-02
+ 1  2.43e-06
+ 2  7.93e-12
+Time step: 2
+ k    f(xk)
+ 0  5.46e-02
+ 1  8.50e-07
+Time step: 3
+ k    f(xk)
+ 0  3.42e-02
+ 1  3.60e-07
+Time step: 4
+ k    f(xk)
+ 0  2.26e-02
+ 1  1.79e-07
+Time step: 5
+ k    f(xk)
+ 0  1.55e-02
+ 1  1.01e-07
+Time step: 6
+ k    f(xk)
+ 0  1.10e-02
+ 1  6.30e-08
+Time step: 7
+ k    f(xk)
+ 0  8.04e-03
+ 1  4.23e-08
+Time step: 8
+ k    f(xk)
+ 0  6.01e-03
+ 1  3.00e-08
+Time step: 9
+ k    f(xk)
+ 0  4.58e-03
+ 1  2.20e-08
+Time step: 10
+ k    f(xk)
+ 0  3.55e-03
+ 1  1.67e-08
+Time step: 11
+ k    f(xk)
+ 0  2.78e-03
+ 1  1.29e-08
+Time step: 12
+ k    f(xk)
+ 0  2.21e-03
+ 1  1.01e-08
+Time step: 13
+ k    f(xk)
+ 0  1.77e-03
+ 1  8.07e-09
+Time step: 14
+ k    f(xk)
+ 0  1.43e-03
+ 1  6.48e-09
+Time step: 15
+ k    f(xk)
+ 0  1.16e-03
+ 1  5.24e-09
+Time step: 16
+ k    f(xk)
+ 0  9.45e-04
+ 1  4.26e-09
+Time step: 17
+ k    f(xk)
+ 0  7.73e-04
+ 1  3.48e-09
+Time step: 18
+ k    f(xk)
+ 0  6.34e-04
+ 1  2.85e-09
+Time step: 19
+ k    f(xk)
+ 0  5.22e-04
+ 1  2.34e-09
+Time step: 20
+ k    f(xk)
+ 0  4.31e-04
+ 1  1.93e-09
+Time step: 21
+ k    f(xk)
+ 0  3.56e-04
+ 1  1.60e-09
+Time step: 22
+ k    f(xk)
+ 0  2.96e-04
+ 1  1.32e-09
+Time step: 23
+ k    f(xk)
+ 0  2.46e-04
+ 1  1.10e-09
+Time step: 24
+ k    f(xk)
+ 0  2.05e-04
+ 1  9.19e-10
+Time step: 25
+ k    f(xk)
+ 0  1.72e-04
+ 1  7.69e-10
+Time step: 26
+ k    f(xk)
+ 0  1.44e-04
+ 1  6.46e-10
+Time step: 27
+ k    f(xk)
+ 0  1.21e-04
+ 1  5.45e-10
+Time step: 28
+ k    f(xk)
+ 0  1.03e-04
+ 1  4.62e-10
+Time step: 29
+ k    f(xk)
+ 0  8.73e-05
+ 1  3.93e-10
+Time step: 30
+ k    f(xk)
+ 0  7.46e-05
+ 1  3.36e-10
+Time step: 31
+ k    f(xk)
+ 0  6.40e-05
+ 1  2.89e-10
+Time step: 32
+ k    f(xk)
+ 0  5.52e-05
+ 1  2.49e-10
+Time step: 33
+ k    f(xk)
+ 0  4.78e-05
+ 1  2.17e-10
+Time step: 34
+ k    f(xk)
+ 0  4.17e-05
+ 1  1.89e-10
+Time step: 35
+ k    f(xk)
+ 0  3.65e-05
+ 1  1.66e-10
+Time step: 36
+ k    f(xk)
+ 0  3.21e-05
+ 1  1.46e-10
+Time step: 37
+ k    f(xk)
+ 0  2.84e-05
+ 1  1.29e-10
+Time step: 38
+ k    f(xk)
+ 0  2.52e-05
+ 1  1.15e-10
+Time step: 39
+ k    f(xk)
+ 0  2.25e-05
+ 1  1.03e-10
+Time step: 40
+ k    f(xk)
+ 0  2.02e-05
+ 1  9.24e-11
+Time step: 41
+ k    f(xk)
+ 0  1.81e-05
+ 1  8.33e-11
+Time step: 42
+ k    f(xk)
+ 0  1.64e-05
+ 1  7.55e-11
+Time step: 43
+ k    f(xk)
+ 0  1.49e-05
+ 1  6.86e-11
+Time step: 44
+ k    f(xk)
+ 0  1.35e-05
+ 1  6.26e-11
+Time step: 45
+ k    f(xk)
+ 0  1.24e-05
+ 1  5.74e-11
+Time step: 46
+ k    f(xk)
+ 0  1.14e-05
+ 1  5.27e-11
+Time step: 47
+ k    f(xk)
+ 0  1.05e-05
+ 1  4.87e-11
+Time step: 48
+ k    f(xk)
+ 0  9.67e-06
+ 1  4.51e-11
+Time step: 49
+ k    f(xk)
+ 0  8.97e-06
+ 1  4.20e-11
+Time step: 50
+ k    f(xk)
+ 0  8.36e-06
+ 1  3.92e-11
+Time step: 51
+ k    f(xk)
+ 0  7.81e-06
+ 1  3.67e-11
+Time step: 52
+ k    f(xk)
+ 0  7.33e-06
+ 1  3.45e-11
+Time step: 53
+ k    f(xk)
+ 0  6.90e-06
+ 1  3.26e-11
+Time step: 54
+ k    f(xk)
+ 0  6.51e-06
+ 1  3.08e-11
+Time step: 55
+ k    f(xk)
+ 0  6.17e-06
+ 1  2.93e-11
+Time step: 56
+ k    f(xk)
+ 0  5.87e-06
+ 1  2.79e-11
+Time step: 57
+ k    f(xk)
+ 0  5.59e-06
+ 1  2.67e-11
+Time step: 58
+ k    f(xk)
+ 0  5.35e-06
+ 1  2.56e-11
+Time step: 59
+ k    f(xk)
+ 0  5.13e-06
+ 1  2.45e-11
+Time step: 60
+ k    f(xk)
+ 0  4.93e-06
+ 1  2.36e-11
+Time step: 61
+ k    f(xk)
+ 0  4.74e-06
+ 1  2.28e-11
+Time step: 62
+ k    f(xk)
+ 0  4.58e-06
+ 1  2.20e-11
+Time step: 63
+ k    f(xk)
+ 0  4.43e-06
+ 1  2.13e-11
+Time step: 64
+ k    f(xk)
+ 0  4.29e-06
+ 1  2.06e-11
+Time step: 65
+ k    f(xk)
+ 0  4.16e-06
+ 1  2.01e-11
+Time step: 66
+ k    f(xk)
+ 0  4.04e-06
+ 1  1.95e-11
+Time step: 67
+ k    f(xk)
+ 0  3.93e-06
+ 1  1.90e-11
+Time step: 68
+ k    f(xk)
+ 0  3.82e-06
+ 1  1.85e-11
+Time step: 69
+ k    f(xk)
+ 0  3.73e-06
+ 1  1.80e-11
+Time step: 70
+ k    f(xk)
+ 0  3.63e-06
+ 1  1.76e-11
+Time step: 71
+ k    f(xk)
+ 0  3.55e-06
+ 1  1.72e-11
+Time step: 72
+ k    f(xk)
+ 0  3.47e-06
+ 1  1.68e-11
+Time step: 73
+ k    f(xk)
+ 0  3.39e-06
+ 1  1.64e-11
+Time step: 74
+ k    f(xk)
+ 0  3.31e-06
+ 1  1.61e-11
+Time step: 75
+ k    f(xk)
+ 0  3.24e-06
+ 1  1.58e-11
+Time step: 76
+ k    f(xk)
+ 0  3.17e-06
+ 1  1.54e-11
+Time step: 77
+ k    f(xk)
+ 0  3.11e-06
+ 1  1.51e-11
+Time step: 78
+ k    f(xk)
+ 0  3.04e-06
+ 1  1.48e-11
+Time step: 79
+ k    f(xk)
+ 0  2.98e-06
+ 1  1.45e-11
+Time step: 0
+ k    f(xk)
+ 0  5.93e-02
+ 1  5.07e-07
+Time step: 1
+ k    f(xk)
+ 0  4.03e-02
+ 1  2.42e-07
+Time step: 2
+ k    f(xk)
+ 0  2.86e-02
+ 1  1.31e-07
+Time step: 3
+ k    f(xk)
+ 0  2.10e-02
+ 1  7.89e-08
+Time step: 4
+ k    f(xk)
+ 0  1.58e-02
+ 1  5.16e-08
+Time step: 5
+ k    f(xk)
+ 0  1.21e-02
+ 1  3.59e-08
+Time step: 6
+ k    f(xk)
+ 0  9.52e-03
+ 1  2.62e-08
+Time step: 7
+ k    f(xk)
+ 0  7.57e-03
+ 1  1.98e-08
+Time step: 8
+ k    f(xk)
+ 0  6.11e-03
+ 1  1.54e-08
+Time step: 9
+ k    f(xk)
+ 0  4.99e-03
+ 1  1.23e-08
+Time step: 10
+ k    f(xk)
+ 0  4.12e-03
+ 1  9.97e-09
+Time step: 11
+ k    f(xk)
+ 0  3.44e-03
+ 1  8.20e-09
+Time step: 12
+ k    f(xk)
+ 0  2.89e-03
+ 1  6.83e-09
+Time step: 13
+ k    f(xk)
+ 0  2.45e-03
+ 1  5.74e-09
+Time step: 14
+ k    f(xk)
+ 0  2.09e-03
+ 1  4.88e-09
+Time step: 15
+ k    f(xk)
+ 0  1.79e-03
+ 1  4.18e-09
+Time step: 16
+ k    f(xk)
+ 0  1.55e-03
+ 1  3.60e-09
+Time step: 17
+ k    f(xk)
+ 0  1.35e-03
+ 1  3.12e-09
+Time step: 18
+ k    f(xk)
+ 0  1.17e-03
+ 1  2.72e-09
+Time step: 19
+ k    f(xk)
+ 0  1.03e-03
+ 1  2.38e-09
+Time step: 20
+ k    f(xk)
+ 0  9.07e-04
+ 1  2.10e-09
+Time step: 21
+ k    f(xk)
+ 0  8.01e-04
+ 1  1.85e-09
+Time step: 22
+ k    f(xk)
+ 0  7.10e-04
+ 1  1.64e-09
+Time step: 23
+ k    f(xk)
+ 0  6.31e-04
+ 1  1.46e-09
+Time step: 24
+ k    f(xk)
+ 0  5.62e-04
+ 1  1.30e-09
+Time step: 25
+ k    f(xk)
+ 0  5.02e-04
+ 1  1.16e-09
+Time step: 26
+ k    f(xk)
+ 0  4.49e-04
+ 1  1.04e-09
+Time step: 27
+ k    f(xk)
+ 0  4.03e-04
+ 1  9.33e-10
+Time step: 28
+ k    f(xk)
+ 0  3.62e-04
+ 1  8.38e-10
+Time step: 29
+ k    f(xk)
+ 0  3.25e-04
+ 1  7.54e-10
+Time step: 30
+ k    f(xk)
+ 0  2.93e-04
+ 1  6.79e-10
+Time step: 31
+ k    f(xk)
+ 0  2.64e-04
+ 1  6.12e-10
+Time step: 32
+ k    f(xk)
+ 0  2.38e-04
+ 1  5.52e-10
+Time step: 33
+ k    f(xk)
+ 0  2.15e-04
+ 1  4.99e-10
+Time step: 34
+ k    f(xk)
+ 0  1.94e-04
+ 1  4.51e-10
+Time step: 35
+ k    f(xk)
+ 0  1.76e-04
+ 1  4.08e-10
+Time step: 36
+ k    f(xk)
+ 0  1.59e-04
+ 1  3.69e-10
+Time step: 37
+ k    f(xk)
+ 0  1.44e-04
+ 1  3.35e-10
+Time step: 38
+ k    f(xk)
+ 0  1.31e-04
+ 1  3.04e-10
+Time step: 39
+ k    f(xk)
+ 0  1.19e-04
+ 1  2.75e-10
+Time step: 40
+ k    f(xk)
+ 0  1.08e-04
+ 1  2.50e-10
+Time step: 41
+ k    f(xk)
+ 0  9.78e-05
+ 1  2.27e-10
+Time step: 42
+ k    f(xk)
+ 0  8.90e-05
+ 1  2.07e-10
+Time step: 43
+ k    f(xk)
+ 0  8.09e-05
+ 1  1.88e-10
+Time step: 44
+ k    f(xk)
+ 0  7.37e-05
+ 1  1.71e-10
+Time step: 45
+ k    f(xk)
+ 0  6.72e-05
+ 1  1.56e-10
+Time step: 46
+ k    f(xk)
+ 0  6.13e-05
+ 1  1.43e-10
+Time step: 47
+ k    f(xk)
+ 0  5.59e-05
+ 1  1.30e-10
+Time step: 48
+ k    f(xk)
+ 0  5.11e-05
+ 1  1.19e-10
+Time step: 49
+ k    f(xk)
+ 0  4.67e-05
+ 1  1.09e-10
+Time step: 50
+ k    f(xk)
+ 0  4.28e-05
+ 1  9.98e-11
+Time step: 51
+ k    f(xk)
+ 0  3.92e-05
+ 1  9.15e-11
+Time step: 52
+ k    f(xk)
+ 0  3.60e-05
+ 1  8.40e-11
+Time step: 53
+ k    f(xk)
+ 0  3.31e-05
+ 1  7.72e-11
+Time step: 54
+ k    f(xk)
+ 0  3.04e-05
+ 1  7.11e-11
+Time step: 55
+ k    f(xk)
+ 0  2.80e-05
+ 1  6.55e-11
+Time step: 56
+ k    f(xk)
+ 0  2.59e-05
+ 1  6.05e-11
+Time step: 57
+ k    f(xk)
+ 0  2.39e-05
+ 1  5.59e-11
+Time step: 58
+ k    f(xk)
+ 0  2.21e-05
+ 1  5.17e-11
+Time step: 59
+ k    f(xk)
+ 0  2.04e-05
+ 1  4.79e-11
+Time step: 60
+ k    f(xk)
+ 0  1.90e-05
+ 1  4.45e-11
+Time step: 61
+ k    f(xk)
+ 0  1.76e-05
+ 1  4.14e-11
+Time step: 62
+ k    f(xk)
+ 0  1.64e-05
+ 1  3.85e-11
+Time step: 63
+ k    f(xk)
+ 0  1.53e-05
+ 1  3.59e-11
+Time step: 64
+ k    f(xk)
+ 0  1.42e-05
+ 1  3.35e-11
+Time step: 65
+ k    f(xk)
+ 0  1.33e-05
+ 1  3.13e-11
+Time step: 66
+ k    f(xk)
+ 0  1.24e-05
+ 1  2.93e-11
+Time step: 67
+ k    f(xk)
+ 0  1.16e-05
+ 1  2.75e-11
+Time step: 68
+ k    f(xk)
+ 0  1.09e-05
+ 1  2.58e-11
+Time step: 69
+ k    f(xk)
+ 0  1.03e-05
+ 1  2.43e-11
+Time step: 70
+ k    f(xk)
+ 0  9.65e-06
+ 1  2.28e-11
+Time step: 71
+ k    f(xk)
+ 0  9.09e-06
+ 1  2.15e-11
+Time step: 72
+ k    f(xk)
+ 0  8.57e-06
+ 1  2.03e-11
+Time step: 73
+ k    f(xk)
+ 0  8.09e-06
+ 1  1.92e-11
+Time step: 74
+ k    f(xk)
+ 0  7.65e-06
+ 1  1.82e-11
+Time step: 75
+ k    f(xk)
+ 0  7.24e-06
+ 1  1.73e-11
+Time step: 76
+ k    f(xk)
+ 0  6.86e-06
+ 1  1.64e-11
+Time step: 77
+ k    f(xk)
+ 0  6.51e-06
+ 1  1.56e-11
+Time step: 78
+ k    f(xk)
+ 0  6.19e-06
+ 1  1.48e-11
+Time step: 79
+ k    f(xk)
+ 0  5.89e-06
+ 1  1.41e-11
+Time step: 80
+ k    f(xk)
+ 0  5.61e-06
+ 1  1.35e-11
+Time step: 81
+ k    f(xk)
+ 0  5.34e-06
+ 1  1.28e-11
+Time step: 82
+ k    f(xk)
+ 0  5.10e-06
+ 1  1.23e-11
+Time step: 83
+ k    f(xk)
+ 0  4.87e-06
+ 1  1.17e-11
+Time step: 84
+ k    f(xk)
+ 0  4.66e-06
+ 1  1.13e-11
+Time step: 85
+ k    f(xk)
+ 0  4.46e-06
+ 1  1.08e-11
+Time step: 86
+ k    f(xk)
+ 0  4.28e-06
+ 1  1.03e-11
+Time step: 87
+ k    f(xk)
+ 0  4.11e-06
+ 1  9.95e-12
+Time step: 88
+ k    f(xk)
+ 0  3.95e-06
+ 1  9.57e-12
+Time step: 89
+ k    f(xk)
+ 0  3.80e-06
+ 1  9.24e-12
+Time step: 90
+ k    f(xk)
+ 0  3.65e-06
+ 1  8.90e-12
+Time step: 91
+ k    f(xk)
+ 0  3.52e-06
+ 1  8.63e-12
+Time step: 92
+ k    f(xk)
+ 0  3.40e-06
+ 1  8.37e-12
+Time step: 93
+ k    f(xk)
+ 0  3.28e-06
+ 1  8.10e-12
+Time step: 94
+ k    f(xk)
+ 0  3.17e-06
+ 1  7.86e-12
+Time step: 95
+ k    f(xk)
+ 0  3.07e-06
+ 1  7.61e-12
+Time step: 96
+ k    f(xk)
+ 0  2.97e-06
+ 1  7.33e-12
+Time step: 97
+ k    f(xk)
+ 0  2.88e-06
+ 1  7.23e-12
+Time step: 98
+ k    f(xk)
+ 0  2.80e-06
+ 1  6.91e-12
+Time step: 99
+ k    f(xk)
+ 0  2.72e-06
+ 1  6.82e-12
+Time step: 100
+ k    f(xk)
+ 0  2.64e-06
+ 1  6.59e-12
+Time step: 101
+ k    f(xk)
+ 0  2.57e-06
+ 1  6.50e-12
+Time step: 102
+ k    f(xk)
+ 0  2.51e-06
+ 1  6.30e-12
+Time step: 103
+ k    f(xk)
+ 0  2.45e-06
+ 1  6.19e-12
+Time step: 104
+ k    f(xk)
+ 0  2.39e-06
+ 1  6.08e-12
+Time step: 105
+ k    f(xk)
+ 0  2.33e-06
+ 1  5.94e-12
+Time step: 106
+ k    f(xk)
+ 0  2.28e-06
+ 1  5.84e-12
+Time step: 107
+ k    f(xk)
+ 0  2.23e-06
+ 1  5.61e-12
+Time step: 108
+ k    f(xk)
+ 0  2.18e-06
+ 1  5.54e-12
+Time step: 109
+ k    f(xk)
+ 0  2.14e-06
+ 1  5.37e-12
+Time step: 110
+ k    f(xk)
+ 0  2.10e-06
+ 1  5.22e-12
+Time step: 111
+ k    f(xk)
+ 0  2.06e-06
+ 1  5.29e-12
+Time step: 112
+ k    f(xk)
+ 0  2.02e-06
+ 1  5.24e-12
+Time step: 113
+ k    f(xk)
+ 0  1.98e-06
+ 1  5.16e-12
+Time step: 114
+ k    f(xk)
+ 0  1.95e-06
+ 1  5.13e-12
+Time step: 115
+ k    f(xk)
+ 0  1.91e-06
+ 1  4.95e-12
+Time step: 116
+ k    f(xk)
+ 0  1.88e-06
+ 1  4.96e-12
+Time step: 117
+ k    f(xk)
+ 0  1.85e-06
+ 1  4.73e-12
+Time step: 118
+ k    f(xk)
+ 0  1.83e-06
+ 1  4.75e-12
+Time step: 119
+ k    f(xk)
+ 0  1.80e-06
+ 1  4.67e-12
+Time step: 120
+ k    f(xk)
+ 0  1.77e-06
+ 1  4.66e-12
+Time step: 121
+ k    f(xk)
+ 0  1.75e-06
+ 1  4.55e-12
+Time step: 122
+ k    f(xk)
+ 0  1.72e-06
+ 1  4.45e-12
+Time step: 123
+ k    f(xk)
+ 0  1.70e-06
+ 1  4.52e-12
+Time step: 124
+ k    f(xk)
+ 0  1.68e-06
+ 1  4.46e-12
+Time step: 125
+ k    f(xk)
+ 0  1.66e-06
+ 1  4.39e-12
+Time step: 126
+ k    f(xk)
+ 0  1.64e-06
+ 1  4.35e-12
+Time step: 127
+ k    f(xk)
+ 0  1.62e-06
+ 1  4.36e-12
+Time step: 128
+ k    f(xk)
+ 0  1.60e-06
+ 1  4.28e-12
+Time step: 129
+ k    f(xk)
+ 0  1.58e-06
+ 1  4.23e-12
+Time step: 130
+ k    f(xk)
+ 0  1.56e-06
+ 1  4.12e-12
+Time step: 131
+ k    f(xk)
+ 0  1.54e-06
+ 1  4.33e-12
+Time step: 132
+ k    f(xk)
+ 0  1.53e-06
+ 1  4.19e-12
+Time step: 133
+ k    f(xk)
+ 0  1.51e-06
+ 1  4.04e-12
+Time step: 134
+ k    f(xk)
+ 0  1.49e-06
+ 1  4.10e-12
+Time step: 135
+ k    f(xk)
+ 0  1.48e-06
+ 1  3.96e-12
+Time step: 136
+ k    f(xk)
+ 0  1.46e-06
+ 1  3.92e-12
+Time step: 137
+ k    f(xk)
+ 0  1.45e-06
+ 1  3.78e-12
+Time step: 138
+ k    f(xk)
+ 0  1.43e-06
+ 1  4.04e-12
+Time step: 139
+ k    f(xk)
+ 0  1.42e-06
+ 1  3.87e-12
+Time step: 140
+ k    f(xk)
+ 0  1.40e-06
+ 1  4.15e-12
+Time step: 141
+ k    f(xk)
+ 0  1.39e-06
+ 1  3.79e-12
+Time step: 142
+ k    f(xk)
+ 0  1.38e-06
+ 1  4.07e-12
+Time step: 143
+ k    f(xk)
+ 0  1.36e-06
+ 1  3.83e-12
+Time step: 144
+ k    f(xk)
+ 0  1.35e-06
+ 1  3.77e-12
+Time step: 145
+ k    f(xk)
+ 0  1.34e-06
+ 1  3.64e-12
+Time step: 146
+ k    f(xk)
+ 0  1.33e-06
+ 1  3.76e-12
+Time step: 147
+ k    f(xk)
+ 0  1.31e-06
+ 1  3.66e-12
+Time step: 148
+ k    f(xk)
+ 0  1.30e-06
+ 1  3.68e-12
+Time step: 149
+ k    f(xk)
+ 0  1.29e-06
+ 1  3.53e-12
+Time step: 150
+ k    f(xk)
+ 0  1.28e-06
+ 1  3.61e-12
+Time step: 151
+ k    f(xk)
+ 0  1.27e-06
+ 1  3.60e-12
+Time step: 152
+ k    f(xk)
+ 0  1.26e-06
+ 1  3.64e-12
+Time step: 153
+ k    f(xk)
+ 0  1.24e-06
+ 1  3.43e-12
+Time step: 154
+ k    f(xk)
+ 0  1.23e-06
+ 1  3.64e-12
+Time step: 155
+ k    f(xk)
+ 0  1.22e-06
+ 1  3.67e-12
+Time step: 156
+ k    f(xk)
+ 0  1.21e-06
+ 1  3.53e-12
+Time step: 157
+ k    f(xk)
+ 0  1.20e-06
+ 1  3.49e-12
+Time step: 158
+ k    f(xk)
+ 0  1.19e-06
+ 1  3.40e-12
+Time step: 159
+ k    f(xk)
+ 0  1.18e-06
+ 1  3.25e-12
+
+
+CELL 24 markdown
+Since we don't know the exact solution, we will use the solution with $\Delta t=0.00125$ as a reference solution to compare against.
+
+CELL 25 code
+#import math
+
+ek = []
+tgrid = [0.02, 0.01, 0.005, 0.0025]
+
+for k in range(0, len(tim_avg)-1):
+  ek.append( abs(tim_avg[k] - tim_avg[-1]) )
+
+from matplotlib import pyplot as plt
+import numpy as np
+
+%matplotlib inline
+k=np.arange(0, len(tim_avg)-1)
+fig=plt.figure()
+ax=fig.add_axes([0,0,1,1])
+ax.plot(tgrid,ek)
+ax.set_title('Convergence of implicit Euler\'s method')
+ax.set_xlabel('Time step $\Delta t$')
+ax.set_ylabel('Error of average solution at time $t=2$')
+
+OUTPUT
+Text(0, 0.5, 'Error of average solution at time $t=2$')
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 26 markdown
+In a linear scale, the convergence is roughly linear, as expected.
+
+CELL 27 markdown
+**Exercise 3:** We modify fisherFDM() to implement the $\theta$-method:
+
+CELL 28 code
+def fisherFDM_theta( u, uOld, dt, h, alpha, beta ):
+
+  # Nonlinear residual function
+  # Input: u     - current solution values (dimension (m-2) x 1)
+  #        uOld  - previous solution (dimension m x 1)
+  #        dt    - time-step
+  #        h     - spatial grid size
+  #        alpha - boundary value of u(a,t) at left end-point
+  #        beta  - boundary value of u(b,t) at right end-point
+  # Output: f    - nonlinear functions evaluated at u
+
+  m = uOld.size             # grid size
+  f = np.zeros((m,1), dtype=np.float64)
+
+  # Boundary condition at the left boundary is: u(a) - alpha = 0
+  f[0] = u[0] - alpha
+
+  # Difference equations must hold in each internal node
+  for i in range(1,m-1):
+    f[i] = (( u[i] - uOld[i] ) / dt
+            - 0.5 * u[i] * ( u[i+1] - 2*u[i] + u[i-1] ) / h**2
+            - 0.5 * u[i] * ( 1 - u[i] )
+            - 0.5 * uOld[i] * ( uOld[i+1] - 2*uOld[i] + uOld[i-1] ) / h**2
+            - 0.5 * uOld[i] * ( 1 - uOld[i] ))
+
+  # Boundary condition at the right boundary is: u(b) - beta = 0
+  f[m-1] = u[m-1] - beta
+
+  return f
+
+CELL 29 code
+def fisherModel2( dtIn, nTimeSteps, mIn ):
+
+  # Implicit Euler in time, finite difference in space
+  # numerical model for the Fisher Equation
+  #  function sols = fisherModel( dtIn, nTimeSteps, mIn )
+  # Input:  dtIn       - time step size
+  #         nTimeSteps - number of time steps
+  #         mIn        - grid dimension
+  # Output: sols       - array of solution vectors u^k
+
+  dt = dtIn   # time step size
+  m = mIn     # dimension of spatial mesh for [X1,X2]
+  h = 1/(m-1) # grid size
+
+  # Initialise the solution at t=0 and use it as an initial guess for Newton
+  uOld = initialData( m )
+  u0 = uOld
+
+  # Set boundary conditions equal to those for the initial data
+  alpha = uOld[0]
+  beta = uOld[m-1]
+
+  # Create an array for the solutions in time
+  sols = []
+  sols.append(uOld)
+
+  # Time stepping loop
+  for k in range( 0, nTimeSteps ):
+    print('Time step: {0:1.0f}'.format(k))
+
+    # Use previous time step as the Newton initial guess
+    u0 = uOld
+
+    # Call the Newton solver
+    u = myNewtonSys("fisherFDM_theta", "fdJacobian", u0, 1e-6, 10, uOld, dt, h, alpha, beta)
+
+    # Update the previous time step
+    uOld = u
+
+    # Store the solution vector
+    sols.append(copy.copy(uOld))
+
+  # Return average value of solution at the end
+  return (np.sum(u) / m)
+
+CELL 30 markdown
+Now re-run the simulations using the $\theta$-method with different $\Delta t$:
+
+CELL 31 code
+tim_avg2 = []
+for tPts in [10, 20, 40, 80, 160]:
+  tim_avg2.append( fisherModel2( 0.2/tPts, tPts, 100 ) )
+
+OUTPUT
+Time step: 0
+ k    f(xk)
+
+
+OUTPUT
+<ipython-input-4-52293a065de7>:15: DeprecationWarning: Conversion of an array with ndim > 0 to a scalar is deprecated, and will error in future. Ensure you extract a single element from your array before performing this operation. (Deprecated NumPy 1.25.)
+  J[i,k] = (F[i] - F0[i]) / h
+
+
+OUTPUT
+ 0  1.80e+00
+ 1  9.20e-03
+ 2  3.14e-07
+Time step: 1
+ k    f(xk)
+ 0  1.42e-01
+ 1  3.74e-05
+ 2  2.83e-10
+Time step: 2
+ k    f(xk)
+ 0  4.01e-02
+ 1  5.48e-06
+ 2  4.68e-11
+Time step: 3
+ k    f(xk)
+ 0  8.63e-03
+ 1  2.26e-07
+Time step: 4
+ k    f(xk)
+ 0  3.47e-03
+ 1  5.87e-08
+Time step: 5
+ k    f(xk)
+ 0  1.40e-03
+ 1  1.21e-08
+Time step: 6
+ k    f(xk)
+ 0  7.23e-04
+ 1  5.13e-09
+Time step: 7
+ k    f(xk)
+ 0  4.00e-04
+ 1  2.46e-09
+Time step: 8
+ k    f(xk)
+ 0  2.37e-04
+ 1  1.48e-09
+Time step: 9
+ k    f(xk)
+ 0  1.50e-04
+ 1  9.93e-10
+Time step: 0
+ k    f(xk)
+ 0  8.62e-01
+ 1  9.68e-04
+ 2  5.70e-09
+Time step: 1
+ k    f(xk)
+ 0  8.75e-02
+ 1  6.28e-06
+ 2  2.54e-11
+Time step: 2
+ k    f(xk)
+ 0  3.29e-02
+ 1  1.27e-06
+ 2  7.41e-12
+Time step: 3
+ k    f(xk)
+ 0  1.11e-02
+ 1  1.43e-07
+Time step: 4
+ k    f(xk)
+ 0  5.04e-03
+ 1  5.52e-08
+Time step: 5
+ k    f(xk)
+ 0  2.19e-03
+ 1  2.01e-08
+Time step: 6
+ k    f(xk)
+ 0  1.02e-03
+ 1  9.04e-09
+Time step: 7
+ k    f(xk)
+ 0  5.00e-04
+ 1  4.34e-09
+Time step: 8
+ k    f(xk)
+ 0  2.68e-04
+ 1  2.30e-09
+Time step: 9
+ k    f(xk)
+ 0  1.54e-04
+ 1  1.33e-09
+Time step: 10
+ k    f(xk)
+ 0  9.62e-05
+ 1  8.33e-10
+Time step: 11
+ k    f(xk)
+ 0  6.38e-05
+ 1  5.58e-10
+Time step: 12
+ k    f(xk)
+ 0  4.46e-05
+ 1  3.97e-10
+Time step: 13
+ k    f(xk)
+ 0  3.37e-05
+ 1  3.00e-10
+Time step: 14
+ k    f(xk)
+ 0  2.61e-05
+ 1  2.39e-10
+Time step: 15
+ k    f(xk)
+ 0  2.22e-05
+ 1  2.00e-10
+Time step: 16
+ k    f(xk)
+ 0  1.85e-05
+ 1  1.72e-10
+Time step: 17
+ k    f(xk)
+ 0  1.67e-05
+ 1  1.51e-10
+Time step: 18
+ k    f(xk)
+ 0  1.44e-05
+ 1  1.35e-10
+Time step: 19
+ k    f(xk)
+ 0  1.34e-05
+ 1  1.22e-10
+Time step: 0
+ k    f(xk)
+ 0  3.45e-01
+ 1  6.92e-05
+ 2  1.94e-10
+Time step: 1
+ k    f(xk)
+ 0  8.02e-02
+ 1  2.27e-06
+ 2  7.80e-12
+Time step: 2
+ k    f(xk)
+ 0  3.46e-02
+ 1  5.28e-07
+Time step: 3
+ k    f(xk)
+ 0  1.69e-02
+ 1  1.38e-07
+Time step: 4
+ k    f(xk)
+ 0  9.43e-03
+ 1  5.94e-08
+Time step: 5
+ k    f(xk)
+ 0  5.67e-03
+ 1  3.06e-08
+Time step: 6
+ k    f(xk)
+ 0  3.58e-03
+ 1  1.79e-08
+Time step: 7
+ k    f(xk)
+ 0  2.33e-03
+ 1  1.11e-08
+Time step: 8
+ k    f(xk)
+ 0  1.53e-03
+ 1  7.16e-09
+Time step: 9
+ k    f(xk)
+ 0  1.02e-03
+ 1  4.69e-09
+Time step: 10
+ k    f(xk)
+ 0  6.83e-04
+ 1  3.11e-09
+Time step: 11
+ k    f(xk)
+ 0  4.62e-04
+ 1  2.09e-09
+Time step: 12
+ k    f(xk)
+ 0  3.16e-04
+ 1  1.43e-09
+Time step: 13
+ k    f(xk)
+ 0  2.20e-04
+ 1  9.91e-10
+Time step: 14
+ k    f(xk)
+ 0  1.55e-04
+ 1  7.00e-10
+Time step: 15
+ k    f(xk)
+ 0  1.12e-04
+ 1  5.05e-10
+Time step: 16
+ k    f(xk)
+ 0  8.22e-05
+ 1  3.72e-10
+Time step: 17
+ k    f(xk)
+ 0  6.18e-05
+ 1  2.80e-10
+Time step: 18
+ k    f(xk)
+ 0  4.74e-05
+ 1  2.16e-10
+Time step: 19
+ k    f(xk)
+ 0  3.70e-05
+ 1  1.69e-10
+Time step: 20
+ k    f(xk)
+ 0  2.95e-05
+ 1  1.35e-10
+Time step: 21
+ k    f(xk)
+ 0  2.38e-05
+ 1  1.10e-10
+Time step: 22
+ k    f(xk)
+ 0  1.96e-05
+ 1  9.04e-11
+Time step: 23
+ k    f(xk)
+ 0  1.63e-05
+ 1  7.57e-11
+Time step: 24
+ k    f(xk)
+ 0  1.38e-05
+ 1  6.44e-11
+Time step: 25
+ k    f(xk)
+ 0  1.19e-05
+ 1  5.57e-11
+Time step: 26
+ k    f(xk)
+ 0  1.04e-05
+ 1  4.88e-11
+Time step: 27
+ k    f(xk)
+ 0  9.19e-06
+ 1  4.34e-11
+Time step: 28
+ k    f(xk)
+ 0  8.24e-06
+ 1  3.91e-11
+Time step: 29
+ k    f(xk)
+ 0  7.48e-06
+ 1  3.56e-11
+Time step: 30
+ k    f(xk)
+ 0  6.87e-06
+ 1  3.28e-11
+Time step: 31
+ k    f(xk)
+ 0  6.36e-06
+ 1  3.04e-11
+Time step: 32
+ k    f(xk)
+ 0  5.93e-06
+ 1  2.84e-11
+Time step: 33
+ k    f(xk)
+ 0  5.56e-06
+ 1  2.67e-11
+Time step: 34
+ k    f(xk)
+ 0  5.25e-06
+ 1  2.52e-11
+Time step: 35
+ k    f(xk)
+ 0  4.97e-06
+ 1  2.39e-11
+Time step: 36
+ k    f(xk)
+ 0  4.71e-06
+ 1  2.27e-11
+Time step: 37
+ k    f(xk)
+ 0  4.49e-06
+ 1  2.16e-11
+Time step: 38
+ k    f(xk)
+ 0  4.28e-06
+ 1  2.06e-11
+Time step: 39
+ k    f(xk)
+ 0  4.09e-06
+ 1  1.97e-11
+Time step: 0
+ k    f(xk)
+ 0  1.19e-01
+ 1  3.51e-06
+ 2  5.95e-12
+Time step: 1
+ k    f(xk)
+ 0  5.08e-02
+ 1  5.26e-07
+Time step: 2
+ k    f(xk)
+ 0  2.75e-02
+ 1  1.64e-07
+Time step: 3
+ k    f(xk)
+ 0  1.65e-02
+ 1  6.78e-08
+Time step: 4
+ k    f(xk)
+ 0  1.06e-02
+ 1  3.49e-08
+Time step: 5
+ k    f(xk)
+ 0  7.18e-03
+ 1  2.07e-08
+Time step: 6
+ k    f(xk)
+ 0  5.05e-03
+ 1  1.34e-08
+Time step: 7
+ k    f(xk)
+ 0  3.67e-03
+ 1  9.32e-09
+Time step: 8
+ k    f(xk)
+ 0  2.74e-03
+ 1  6.75e-09
+Time step: 9
+ k    f(xk)
+ 0  2.09e-03
+ 1  5.05e-09
+Time step: 10
+ k    f(xk)
+ 0  1.62e-03
+ 1  3.87e-09
+Time step: 11
+ k    f(xk)
+ 0  1.27e-03
+ 1  3.02e-09
+Time step: 12
+ k    f(xk)
+ 0  1.01e-03
+ 1  2.39e-09
+Time step: 13
+ k    f(xk)
+ 0  8.10e-04
+ 1  1.90e-09
+Time step: 14
+ k    f(xk)
+ 0  6.52e-04
+ 1  1.53e-09
+Time step: 15
+ k    f(xk)
+ 0  5.28e-04
+ 1  1.23e-09
+Time step: 16
+ k    f(xk)
+ 0  4.28e-04
+ 1  1.00e-09
+Time step: 17
+ k    f(xk)
+ 0  3.49e-04
+ 1  8.13e-10
+Time step: 18
+ k    f(xk)
+ 0  2.85e-04
+ 1  6.63e-10
+Time step: 19
+ k    f(xk)
+ 0  2.33e-04
+ 1  5.42e-10
+Time step: 20
+ k    f(xk)
+ 0  1.91e-04
+ 1  4.44e-10
+Time step: 21
+ k    f(xk)
+ 0  1.57e-04
+ 1  3.65e-10
+Time step: 22
+ k    f(xk)
+ 0  1.29e-04
+ 1  3.01e-10
+Time step: 23
+ k    f(xk)
+ 0  1.07e-04
+ 1  2.49e-10
+Time step: 24
+ k    f(xk)
+ 0  8.86e-05
+ 1  2.06e-10
+Time step: 25
+ k    f(xk)
+ 0  7.37e-05
+ 1  1.72e-10
+Time step: 26
+ k    f(xk)
+ 0  6.16e-05
+ 1  1.44e-10
+Time step: 27
+ k    f(xk)
+ 0  5.18e-05
+ 1  1.21e-10
+Time step: 28
+ k    f(xk)
+ 0  4.37e-05
+ 1  1.02e-10
+Time step: 29
+ k    f(xk)
+ 0  3.70e-05
+ 1  8.66e-11
+Time step: 30
+ k    f(xk)
+ 0  3.16e-05
+ 1  7.39e-11
+Time step: 31
+ k    f(xk)
+ 0  2.71e-05
+ 1  6.34e-11
+Time step: 32
+ k    f(xk)
+ 0  2.33e-05
+ 1  5.47e-11
+Time step: 33
+ k    f(xk)
+ 0  2.02e-05
+ 1  4.75e-11
+Time step: 34
+ k    f(xk)
+ 0  1.76e-05
+ 1  4.15e-11
+Time step: 35
+ k    f(xk)
+ 0  1.55e-05
+ 1  3.64e-11
+Time step: 36
+ k    f(xk)
+ 0  1.36e-05
+ 1  3.22e-11
+Time step: 37
+ k    f(xk)
+ 0  1.21e-05
+ 1  2.85e-11
+Time step: 38
+ k    f(xk)
+ 0  1.07e-05
+ 1  2.54e-11
+Time step: 39
+ k    f(xk)
+ 0  9.61e-06
+ 1  2.28e-11
+Time step: 40
+ k    f(xk)
+ 0  8.63e-06
+ 1  2.05e-11
+Time step: 41
+ k    f(xk)
+ 0  7.79e-06
+ 1  1.85e-11
+Time step: 42
+ k    f(xk)
+ 0  7.06e-06
+ 1  1.68e-11
+Time step: 43
+ k    f(xk)
+ 0  6.42e-06
+ 1  1.53e-11
+Time step: 44
+ k    f(xk)
+ 0  5.87e-06
+ 1  1.40e-11
+Time step: 45
+ k    f(xk)
+ 0  5.38e-06
+ 1  1.29e-11
+Time step: 46
+ k    f(xk)
+ 0  4.96e-06
+ 1  1.19e-11
+Time step: 47
+ k    f(xk)
+ 0  4.59e-06
+ 1  1.10e-11
+Time step: 48
+ k    f(xk)
+ 0  4.26e-06
+ 1  1.02e-11
+Time step: 49
+ k    f(xk)
+ 0  3.97e-06
+ 1  9.59e-12
+Time step: 50
+ k    f(xk)
+ 0  3.72e-06
+ 1  8.99e-12
+Time step: 51
+ k    f(xk)
+ 0  3.50e-06
+ 1  8.44e-12
+Time step: 52
+ k    f(xk)
+ 0  3.30e-06
+ 1  7.99e-12
+Time step: 53
+ k    f(xk)
+ 0  3.12e-06
+ 1  7.59e-12
+Time step: 54
+ k    f(xk)
+ 0  2.97e-06
+ 1  7.21e-12
+Time step: 55
+ k    f(xk)
+ 0  2.83e-06
+ 1  6.88e-12
+Time step: 56
+ k    f(xk)
+ 0  2.70e-06
+ 1  6.60e-12
+Time step: 57
+ k    f(xk)
+ 0  2.59e-06
+ 1  6.33e-12
+Time step: 58
+ k    f(xk)
+ 0  2.49e-06
+ 1  6.08e-12
+Time step: 59
+ k    f(xk)
+ 0  2.40e-06
+ 1  5.89e-12
+Time step: 60
+ k    f(xk)
+ 0  2.32e-06
+ 1  5.67e-12
+Time step: 61
+ k    f(xk)
+ 0  2.24e-06
+ 1  5.49e-12
+Time step: 62
+ k    f(xk)
+ 0  2.17e-06
+ 1  5.33e-12
+Time step: 63
+ k    f(xk)
+ 0  2.11e-06
+ 1  5.19e-12
+Time step: 64
+ k    f(xk)
+ 0  2.05e-06
+ 1  5.06e-12
+Time step: 65
+ k    f(xk)
+ 0  1.99e-06
+ 1  4.92e-12
+Time step: 66
+ k    f(xk)
+ 0  1.94e-06
+ 1  4.79e-12
+Time step: 67
+ k    f(xk)
+ 0  1.89e-06
+ 1  4.68e-12
+Time step: 68
+ k    f(xk)
+ 0  1.84e-06
+ 1  4.56e-12
+Time step: 69
+ k    f(xk)
+ 0  1.80e-06
+ 1  4.45e-12
+Time step: 70
+ k    f(xk)
+ 0  1.76e-06
+ 1  4.37e-12
+Time step: 71
+ k    f(xk)
+ 0  1.72e-06
+ 1  4.28e-12
+Time step: 72
+ k    f(xk)
+ 0  1.68e-06
+ 1  4.19e-12
+Time step: 73
+ k    f(xk)
+ 0  1.65e-06
+ 1  4.12e-12
+Time step: 74
+ k    f(xk)
+ 0  1.61e-06
+ 1  4.03e-12
+Time step: 75
+ k    f(xk)
+ 0  1.58e-06
+ 1  3.95e-12
+Time step: 76
+ k    f(xk)
+ 0  1.55e-06
+ 1  3.89e-12
+Time step: 77
+ k    f(xk)
+ 0  1.52e-06
+ 1  3.78e-12
+Time step: 78
+ k    f(xk)
+ 0  1.49e-06
+ 1  3.72e-12
+Time step: 79
+ k    f(xk)
+ 0  1.46e-06
+ 1  3.68e-12
+Time step: 0
+ k    f(xk)
+ 0  3.61e-02
+ 1  1.48e-07
+Time step: 1
+ k    f(xk)
+ 0  2.25e-02
+ 1  5.80e-08
+Time step: 2
+ k    f(xk)
+ 0  1.52e-02
+ 1  2.98e-08
+Time step: 3
+ k    f(xk)
+ 0  1.08e-02
+ 1  1.78e-08
+Time step: 4
+ k    f(xk)
+ 0  7.95e-03
+ 1  1.18e-08
+Time step: 5
+ k    f(xk)
+ 0  6.03e-03
+ 1  8.31e-09
+Time step: 6
+ k    f(xk)
+ 0  4.67e-03
+ 1  6.14e-09
+Time step: 7
+ k    f(xk)
+ 0  3.69e-03
+ 1  4.70e-09
+Time step: 8
+ k    f(xk)
+ 0  2.96e-03
+ 1  3.69e-09
+Time step: 9
+ k    f(xk)
+ 0  2.41e-03
+ 1  2.96e-09
+Time step: 10
+ k    f(xk)
+ 0  1.98e-03
+ 1  2.41e-09
+Time step: 11
+ k    f(xk)
+ 0  1.65e-03
+ 1  1.99e-09
+Time step: 12
+ k    f(xk)
+ 0  1.38e-03
+ 1  1.66e-09
+Time step: 13
+ k    f(xk)
+ 0  1.17e-03
+ 1  1.40e-09
+Time step: 14
+ k    f(xk)
+ 0  9.98e-04
+ 1  1.19e-09
+Time step: 15
+ k    f(xk)
+ 0  8.57e-04
+ 1  1.02e-09
+Time step: 16
+ k    f(xk)
+ 0  7.40e-04
+ 1  8.80e-10
+Time step: 17
+ k    f(xk)
+ 0  6.43e-04
+ 1  7.64e-10
+Time step: 18
+ k    f(xk)
+ 0  5.61e-04
+ 1  6.67e-10
+Time step: 19
+ k    f(xk)
+ 0  4.92e-04
+ 1  5.84e-10
+Time step: 20
+ k    f(xk)
+ 0  4.33e-04
+ 1  5.15e-10
+Time step: 21
+ k    f(xk)
+ 0  3.83e-04
+ 1  4.55e-10
+Time step: 22
+ k    f(xk)
+ 0  3.39e-04
+ 1  4.03e-10
+Time step: 23
+ k    f(xk)
+ 0  3.02e-04
+ 1  3.58e-10
+Time step: 24
+ k    f(xk)
+ 0  2.69e-04
+ 1  3.20e-10
+Time step: 25
+ k    f(xk)
+ 0  2.40e-04
+ 1  2.85e-10
+Time step: 26
+ k    f(xk)
+ 0  2.15e-04
+ 1  2.55e-10
+Time step: 27
+ k    f(xk)
+ 0  1.93e-04
+ 1  2.29e-10
+Time step: 28
+ k    f(xk)
+ 0  1.73e-04
+ 1  2.05e-10
+Time step: 29
+ k    f(xk)
+ 0  1.55e-04
+ 1  1.85e-10
+Time step: 30
+ k    f(xk)
+ 0  1.40e-04
+ 1  1.66e-10
+Time step: 31
+ k    f(xk)
+ 0  1.26e-04
+ 1  1.50e-10
+Time step: 32
+ k    f(xk)
+ 0  1.13e-04
+ 1  1.35e-10
+Time step: 33
+ k    f(xk)
+ 0  1.02e-04
+ 1  1.22e-10
+Time step: 34
+ k    f(xk)
+ 0  9.24e-05
+ 1  1.10e-10
+Time step: 35
+ k    f(xk)
+ 0  8.34e-05
+ 1  9.92e-11
+Time step: 36
+ k    f(xk)
+ 0  7.54e-05
+ 1  8.97e-11
+Time step: 37
+ k    f(xk)
+ 0  6.82e-05
+ 1  8.12e-11
+Time step: 38
+ k    f(xk)
+ 0  6.17e-05
+ 1  7.35e-11
+Time step: 39
+ k    f(xk)
+ 0  5.59e-05
+ 1  6.65e-11
+Time step: 40
+ k    f(xk)
+ 0  5.07e-05
+ 1  6.04e-11
+Time step: 41
+ k    f(xk)
+ 0  4.60e-05
+ 1  5.47e-11
+Time step: 42
+ k    f(xk)
+ 0  4.17e-05
+ 1  4.97e-11
+Time step: 43
+ k    f(xk)
+ 0  3.79e-05
+ 1  4.51e-11
+Time step: 44
+ k    f(xk)
+ 0  3.45e-05
+ 1  4.11e-11
+Time step: 45
+ k    f(xk)
+ 0  3.14e-05
+ 1  3.74e-11
+Time step: 46
+ k    f(xk)
+ 0  2.86e-05
+ 1  3.40e-11
+Time step: 47
+ k    f(xk)
+ 0  2.61e-05
+ 1  3.10e-11
+Time step: 48
+ k    f(xk)
+ 0  2.38e-05
+ 1  2.84e-11
+Time step: 49
+ k    f(xk)
+ 0  2.17e-05
+ 1  2.59e-11
+Time step: 50
+ k    f(xk)
+ 0  1.99e-05
+ 1  2.37e-11
+Time step: 51
+ k    f(xk)
+ 0  1.82e-05
+ 1  2.17e-11
+Time step: 52
+ k    f(xk)
+ 0  1.67e-05
+ 1  1.99e-11
+Time step: 53
+ k    f(xk)
+ 0  1.53e-05
+ 1  1.83e-11
+Time step: 54
+ k    f(xk)
+ 0  1.41e-05
+ 1  1.68e-11
+Time step: 55
+ k    f(xk)
+ 0  1.30e-05
+ 1  1.55e-11
+Time step: 56
+ k    f(xk)
+ 0  1.20e-05
+ 1  1.43e-11
+Time step: 57
+ k    f(xk)
+ 0  1.10e-05
+ 1  1.32e-11
+Time step: 58
+ k    f(xk)
+ 0  1.02e-05
+ 1  1.22e-11
+Time step: 59
+ k    f(xk)
+ 0  9.44e-06
+ 1  1.13e-11
+Time step: 60
+ k    f(xk)
+ 0  8.76e-06
+ 1  1.05e-11
+Time step: 61
+ k    f(xk)
+ 0  8.13e-06
+ 1  9.80e-12
+Time step: 62
+ k    f(xk)
+ 0  7.56e-06
+ 1  9.11e-12
+Time step: 63
+ k    f(xk)
+ 0  7.05e-06
+ 1  8.49e-12
+Time step: 64
+ k    f(xk)
+ 0  6.57e-06
+ 1  7.95e-12
+Time step: 65
+ k    f(xk)
+ 0  6.14e-06
+ 1  7.40e-12
+Time step: 66
+ k    f(xk)
+ 0  5.75e-06
+ 1  6.94e-12
+Time step: 67
+ k    f(xk)
+ 0  5.39e-06
+ 1  6.50e-12
+Time step: 68
+ k    f(xk)
+ 0  5.05e-06
+ 1  6.13e-12
+Time step: 69
+ k    f(xk)
+ 0  4.75e-06
+ 1  5.76e-12
+Time step: 70
+ k    f(xk)
+ 0  4.47e-06
+ 1  5.47e-12
+Time step: 71
+ k    f(xk)
+ 0  4.21e-06
+ 1  5.14e-12
+Time step: 72
+ k    f(xk)
+ 0  3.97e-06
+ 1  4.91e-12
+Time step: 73
+ k    f(xk)
+ 0  3.75e-06
+ 1  4.63e-12
+Time step: 74
+ k    f(xk)
+ 0  3.55e-06
+ 1  4.36e-12
+Time step: 75
+ k    f(xk)
+ 0  3.36e-06
+ 1  4.17e-12
+Time step: 76
+ k    f(xk)
+ 0  3.19e-06
+ 1  3.99e-12
+Time step: 77
+ k    f(xk)
+ 0  3.03e-06
+ 1  3.75e-12
+Time step: 78
+ k    f(xk)
+ 0  2.88e-06
+ 1  3.56e-12
+Time step: 79
+ k    f(xk)
+ 0  2.74e-06
+ 1  3.47e-12
+Time step: 80
+ k    f(xk)
+ 0  2.61e-06
+ 1  3.28e-12
+Time step: 81
+ k    f(xk)
+ 0  2.49e-06
+ 1  3.16e-12
+Time step: 82
+ k    f(xk)
+ 0  2.38e-06
+ 1  3.06e-12
+Time step: 83
+ k    f(xk)
+ 0  2.28e-06
+ 1  2.92e-12
+Time step: 84
+ k    f(xk)
+ 0  2.18e-06
+ 1  2.84e-12
+Time step: 85
+ k    f(xk)
+ 0  2.09e-06
+ 1  2.75e-12
+Time step: 86
+ k    f(xk)
+ 0  2.01e-06
+ 1  2.58e-12
+Time step: 87
+ k    f(xk)
+ 0  1.93e-06
+ 1  2.52e-12
+Time step: 88
+ k    f(xk)
+ 0  1.86e-06
+ 1  2.44e-12
+Time step: 89
+ k    f(xk)
+ 0  1.79e-06
+ 1  2.35e-12
+Time step: 90
+ k    f(xk)
+ 0  1.72e-06
+ 1  2.31e-12
+Time step: 91
+ k    f(xk)
+ 0  1.66e-06
+ 1  2.23e-12
+Time step: 92
+ k    f(xk)
+ 0  1.61e-06
+ 1  2.17e-12
+Time step: 93
+ k    f(xk)
+ 0  1.55e-06
+ 1  2.17e-12
+Time step: 94
+ k    f(xk)
+ 0  1.50e-06
+ 1  2.07e-12
+Time step: 95
+ k    f(xk)
+ 0  1.46e-06
+ 1  1.99e-12
+Time step: 96
+ k    f(xk)
+ 0  1.41e-06
+ 1  1.98e-12
+Time step: 97
+ k    f(xk)
+ 0  1.37e-06
+ 1  1.94e-12
+Time step: 98
+ k    f(xk)
+ 0  1.33e-06
+ 1  1.89e-12
+Time step: 99
+ k    f(xk)
+ 0  1.30e-06
+ 1  1.83e-12
+Time step: 100
+ k    f(xk)
+ 0  1.26e-06
+ 1  1.76e-12
+Time step: 101
+ k    f(xk)
+ 0  1.23e-06
+ 1  1.80e-12
+Time step: 102
+ k    f(xk)
+ 0  1.20e-06
+ 1  1.73e-12
+Time step: 103
+ k    f(xk)
+ 0  1.17e-06
+ 1  1.69e-12
+Time step: 104
+ k    f(xk)
+ 0  1.15e-06
+ 1  1.65e-12
+Time step: 105
+ k    f(xk)
+ 0  1.12e-06
+ 1  1.63e-12
+Time step: 106
+ k    f(xk)
+ 0  1.10e-06
+ 1  1.70e-12
+Time step: 107
+ k    f(xk)
+ 0  1.08e-06
+ 1  1.57e-12
+Time step: 108
+ k    f(xk)
+ 0  1.05e-06
+ 1  1.61e-12
+Time step: 109
+ k    f(xk)
+ 0  1.03e-06
+ 1  1.63e-12
+Time step: 110
+ k    f(xk)
+ 0  1.02e-06
+ 1  1.57e-12
+Time step: 111
+ k    f(xk)
+ 0  9.97e-07
+Time step: 112
+ k    f(xk)
+ 0  9.80e-07
+Time step: 113
+ k    f(xk)
+ 0  9.64e-07
+Time step: 114
+ k    f(xk)
+ 0  9.48e-07
+Time step: 115
+ k    f(xk)
+ 0  9.33e-07
+Time step: 116
+ k    f(xk)
+ 0  9.19e-07
+Time step: 117
+ k    f(xk)
+ 0  9.05e-07
+Time step: 118
+ k    f(xk)
+ 0  8.92e-07
+Time step: 119
+ k    f(xk)
+ 0  8.80e-07
+Time step: 120
+ k    f(xk)
+ 0  8.68e-07
+Time step: 121
+ k    f(xk)
+ 0  8.56e-07
+Time step: 122
+ k    f(xk)
+ 0  8.45e-07
+Time step: 123
+ k    f(xk)
+ 0  8.34e-07
+Time step: 124
+ k    f(xk)
+ 0  8.24e-07
+Time step: 125
+ k    f(xk)
+ 0  8.14e-07
+Time step: 126
+ k    f(xk)
+ 0  8.04e-07
+Time step: 127
+ k    f(xk)
+ 0  7.95e-07
+Time step: 128
+ k    f(xk)
+ 0  7.86e-07
+Time step: 129
+ k    f(xk)
+ 0  7.77e-07
+Time step: 130
+ k    f(xk)
+ 0  7.68e-07
+Time step: 131
+ k    f(xk)
+ 0  7.60e-07
+Time step: 132
+ k    f(xk)
+ 0  7.52e-07
+Time step: 133
+ k    f(xk)
+ 0  7.44e-07
+Time step: 134
+ k    f(xk)
+ 0  7.36e-07
+Time step: 135
+ k    f(xk)
+ 0  7.29e-07
+Time step: 136
+ k    f(xk)
+ 0  7.21e-07
+Time step: 137
+ k    f(xk)
+ 0  7.14e-07
+Time step: 138
+ k    f(xk)
+ 0  7.07e-07
+Time step: 139
+ k    f(xk)
+ 0  7.00e-07
+Time step: 140
+ k    f(xk)
+ 0  6.94e-07
+Time step: 141
+ k    f(xk)
+ 0  6.87e-07
+Time step: 142
+ k    f(xk)
+ 0  6.81e-07
+Time step: 143
+ k    f(xk)
+ 0  6.74e-07
+Time step: 144
+ k    f(xk)
+ 0  6.68e-07
+Time step: 145
+ k    f(xk)
+ 0  6.62e-07
+Time step: 146
+ k    f(xk)
+ 0  6.56e-07
+Time step: 147
+ k    f(xk)
+ 0  6.50e-07
+Time step: 148
+ k    f(xk)
+ 0  6.44e-07
+Time step: 149
+ k    f(xk)
+ 0  6.39e-07
+Time step: 150
+ k    f(xk)
+ 0  6.33e-07
+Time step: 151
+ k    f(xk)
+ 0  6.27e-07
+Time step: 152
+ k    f(xk)
+ 0  6.22e-07
+Time step: 153
+ k    f(xk)
+ 0  6.16e-07
+Time step: 154
+ k    f(xk)
+ 0  6.11e-07
+Time step: 155
+ k    f(xk)
+ 0  6.06e-07
+Time step: 156
+ k    f(xk)
+ 0  6.01e-07
+Time step: 157
+ k    f(xk)
+ 0  5.96e-07
+Time step: 158
+ k    f(xk)
+ 0  5.91e-07
+Time step: 159
+ k    f(xk)
+ 0  5.86e-07
+
+
+CELL 32 markdown
+Let's plot the errors from the implicit Euler solution and the $\theta$-method solution on top of each other using a log-log scale plot:
+
+CELL 33 code
+#import math
+
+ek2 = []
+tgrid = [0.2/10., 0.2/20., 0.2/40., 0.2/80]
+
+for k in range(0, len(tim_avg2)-1):
+  ek2.append( abs(tim_avg2[k] - tim_avg2[-1]) )
+
+from matplotlib import pyplot as plt
+import numpy as np
+
+%matplotlib inline
+k=np.arange(0, len(tim_avg2)-1)
+fig=plt.figure()
+ax=fig.add_axes([0,0,1,1])
+ax.loglog(tgrid,ek,label="implicit Euler")
+ax.loglog(tgrid,ek2,label="theta-method")
+plt.legend(loc="upper left")
+ax.set_title('Comparison of implicit Euler\'s method and theta-methods')
+ax.set_xlabel('Time step $\Delta t$')
+ax.set_ylabel('Error of average solution at time $t=2$')
+
+OUTPUT
+Text(0, 0.5, 'Error of average solution at time $t=2$')
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 34 markdown
+We can immediately see that the error converges much faster with the same $\Delta t$; the exact order can be estimated by computing the slopes of the twocurves. As the  computational workload has not increased, using a higher-order approximations pays off in terms of accuracy. The use of first-order accurate methods should be avoided in most problems as there are usually more accurate second-order methods available.

@@ -1,0 +1,310 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+1 / 14
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Today
+Unit 10: Gradient descent method
+Recap
+Algorithms for the initial state
+Current strategies
+Gradient descent (or steepest descent) method
+Summary
+2 / 14
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Recap
+The Newton algorithm
+▶Initial state: x = x0
+▶while ||F(xk)|| > Tol
+▶J(xk)δ = −F(xk)
+▶xk+1 = xk + λδ
+▶This first step is critical to the success of the algorithm
+3 / 14
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Guaranteeing convergence?
+So far we have seen:
+▶Use domain-knowledge to choose x0
+▶Line-search update to improve convergence
+Sometimes neither will lead to successful convergence
+4 / 14
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Gradient descent
+▶A solution algorithm in its own right
+▶Only linearly convergent
+▶Usually associated with optimisation problems
+▶Can be used to start Newton’s method from a poor initial
+guess, after which we switch to standard Newton
+(similar idea as before when combining bisection and Newton)
+5 / 14
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between optimisation and solving equations
+▶Given a system of nonlinear equations F(x) = 0,
+we can find an equivalent optimisation problem
+▶Define a new function ϕ(x) = ||F||2 = Pn
+i=1 (Fi(x))2
+6 / 14
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between optimisation and solving equations
+▶Given a system of nonlinear equations F(x) = 0,
+we can find an equivalent optimisation problem
+▶Define a new function ϕ(x) = ||F||2 = Pn
+i=1 (Fi(x))2
+▶At x∗, F(x∗) = 0 =⇒ϕ(x∗) = 0
+▶ϕ(x) > 0,
+∀x̸ = x∗
+6 / 14
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between optimisation and solving equations
+▶Given a system of nonlinear equations F(x) = 0,
+we can find an equivalent optimisation problem
+▶Define a new function ϕ(x) = ||F||2 = Pn
+i=1 (Fi(x))2
+▶At x∗, F(x∗) = 0 =⇒ϕ(x∗) = 0
+▶ϕ(x) > 0,
+∀x̸ = x∗
+▶Minimising ϕ is equivalent to finding a root of F
+▶Optimality condition:
+∇ϕ(x∗) = ∂
+∂xϕ(x∗) = 0
+⇔
+2 J(x∗)TF(x∗) = 0.
+6 / 14
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between optimisation and solving equations
+▶Given a system of nonlinear equations F(x) = 0,
+we can find an equivalent optimisation problem
+▶Define a new function ϕ(x) = ||F||2 = Pn
+i=1 (Fi(x))2
+▶At x∗, F(x∗) = 0 =⇒ϕ(x∗) = 0
+▶ϕ(x) > 0,
+∀x̸ = x∗
+▶Minimising ϕ is equivalent to finding a root of F
+▶Optimality condition:
+∇ϕ(x∗) = ∂
+∂xϕ(x∗) = 0
+⇔
+2 J(x∗)TF(x∗) = 0.
+6 / 14
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Proof of gradient formula
+For each j:
+∂
+∂xj
+ϕ(x) = ∂
+∂xj
+n
+X
+i=1
+(Fi(x))2 = 2
+n
+X
+i=1
+∂Fi
+∂xj
+(x)Fi(x)
+= 2
+n
+X
+i=1
+Jij(x)Fi(x) = 2[J(x)TF(x)]j
+and assembling all the components j = 1, 2, . . . , n together we
+obtain the result.
+7 / 14
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between solving equations and optimisation
+Given an unbounded optimisation problem, we can always find an
+equivalent system of nonlinear equations to solve.
+▶Unbounded minimisation problem: minx J(x) s.t. x ∈R
+▶First-order optimality condition: ∇J(x) = F(x) = 0
+8 / 14
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between solving equations and optimisation
+Given an unbounded optimisation problem, we can always find an
+equivalent system of nonlinear equations to solve.
+▶Unbounded minimisation problem: minx J(x) s.t. x ∈R
+▶First-order optimality condition: ∇J(x) = F(x) = 0
+▶Newton’s method to solve first-order optimality conditions:
+xk+1 = xk −∇F(xk)−1F(xk) = xk −H(xk)−1∇J(xk),
+where ∇J is the gradient vector and Hi,j =
+∂2J
+∂xi∂xj is the
+Hessian matrix containing the 2nd partial derivatives of J
+▶Need for higher-order derivatives complicates use of Newton,
+quasi-Newton methods use an approximate Hessian
+8 / 14
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Equivalence between solving equations and optimisation
+Given an unbounded optimisation problem, we can always find an
+equivalent system of nonlinear equations to solve.
+▶Unbounded minimisation problem: minx J(x) s.t. x ∈R
+▶First-order optimality condition: ∇J(x) = F(x) = 0
+▶Newton’s method to solve first-order optimality conditions:
+xk+1 = xk −∇F(xk)−1F(xk) = xk −H(xk)−1∇J(xk),
+where ∇J is the gradient vector and Hi,j =
+∂2J
+∂xi∂xj is the
+Hessian matrix containing the 2nd partial derivatives of J
+▶Need for higher-order derivatives complicates use of Newton,
+quasi-Newton methods use an approximate Hessian
+8 / 14
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+The gradient
+▶Provided ϕ is differentiable we can define
+the gradient at our current solution point x
+∇ϕ =
+
+∂ϕ
+∂x1 , ∂ϕ
+∂x2 , ..., ∂ϕ
+∂xn
+
+▶This defines a local vector direction, at x, along
+which the function ϕ(x) increases most strongly
+▶Conversely, ϕ(x) decreases most strongly
+in the opposite direction d = −∇ϕ
+9 / 14
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Gradient descent algorithm
+▶Initial state: x = x0
+▶while ||F(xk)|| > Tol
+▶Find descent direction: d = −2 JT(xk)F(xk)
+▶Take descent step: xk+1 = xk + d
+▶We still require J(xk) at each iteration
+▶No linear system to solve, only matrix-vector multiplication
+▶No guarantee that ||F(xk+1)|| < ||F(xk)||, line-search required
+10 / 14
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Line search
+▶We have computed the direction to move d
+but not the distance α
+▶xk+1 = xk + αd
+▶We can use a line search approach
+(see also last lecture)
+▶In this case no upper limit on the distance α > 0
+▶Require descent steps ϕ(xk+1) < ϕ(xk) as before
+▶More robust than Newton’s Method,
+in particular for a poor initial guess
+▶Might converge only to a local minimum:
+∇ϕ(x∗) = 0,
+but F(x∗)̸ = 0.
+11 / 14
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Gradient descent algorithm
+▶Initial state: x = x0
+▶while ||F(xk)|| > Tol
+▶d = −2 JT(xk)F(xk)
+▶Perform line search to find optimal α
+▶xk+1 = xk + αd
+▶We still require J(xk) at each iteration
+▶No linear system to solve
+▶Must perform line search for α
+▶Newton δ = −J−1F
+Gradient descent d = −2JTF
+12 / 14
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Algorithms for the initial state
+Notes on gradient descent
+▶Can be more aggressive
+Increasing α > 1 to move further
+▶Switching to Newton’s Method?
+(i) If gradient descent stalls, (ii) Once ϕ(xk) < tolϕ
+Switch for faster convergence
+▶Typical failure case when ϕ(x) has flat regions and algorithm
+can’t find a good step size ⇒convergence stalls.
+13 / 14
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Unit 10: Gradient descent method
+Summary
+Summary
+▶Gradient descent as an alternative to Newton
+▶Equivalence of optimisation and solving nonlinear systems
+▶Line-search algorithms for more robust convergence
+14 / 14

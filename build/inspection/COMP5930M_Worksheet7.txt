@@ -1,0 +1,46 @@
+
+PAGE 1
+Toni Lassila
+School of Computing
+University of Leeds
+Scientific Computation (COMP5930M)
+Worksheet 7 - PDEs in 2D, computational complexity and initial guesses
+Topics to review: Unit 19, Unit 20
+Exercise 1 (easy): Modify the code from Unit 18 to solve the PDE: find u(x, y) s.t.
+−ν
+∂2u
+∂x2 + ∂2u
+∂y2
+
+= f(u)
+(1)
+on (x, y) ∈Ω:= (0, 1)2 with boundary conditions u = 0 on Γ and the source function:
+f(u) := cos(2πu)2.
+How many Newton iterations does the problem take to converge when h = 0.1? What is the norm of the solution
+||u||2 =
+pP
+i |ui|2 in this case?
+Exercise 2 (normal): Solve problem (1) using mesh sizes h = 0.2, h = 0.1, and h = 0.05. Measure the time
+T(N) spent to solve each problem using time.thread time(), where N = (1/h + 1)2 is the problem size.
+Estimate the algorithmic complexity of one Newton iteration as a function of the number of equations N from
+these timings. State the approximate complexity class as O(N p) for some p > 0.
+Hint: Take the values N and the measured T(N) and fit a curve of the form T(N) = CN p by taking logarithms
+on both sides of the equation to arrive at
+log T(N) = log C + p log N,
+then use numpy.linalg.lstsq to perform a least-squares fit to find the p that best fits your data.
+Exercise 3 (hard): When solving a nonlinear PDE without time-dependence, the choice of the initial guess for
+Newton’s method can be difficult. One idea is to use a multi-grid methods to construct approximate solutions.
+Assume we have two regular computational grids; a coarse grid, (xc
+i, yc
+j) where i, j = 1, 2, . . . , nc, and a fine grid,
+(xf
+i , yf
+j ) where i, j = 1, 2, . . . , nf. Generally nc ≪nf. We assume we can perform interpolation from the coarse
+grid to the fine grid. Mathematically, this means we have an operator Ic→f that maps functions defined on the
+grid (xc, yc) to functions defined on the grid (xf, yf), i.e. Ic→fuc = ˜uf . The idea is then to solve uc on a coarse
+grid, interpolate it to the fine grid to obtain ˜uf, and then call Newton using ˜uf as an initial guess.
+Use a coarse grid with h = 0.1 and nc = 11 to solve the PDE from Exercise 1 to find uc. Then interpolate
+this solution to the fine grid h = 0.05 and nf = 21 using scipy.interpolate.RegularGridInterpolator and obtain
+Ic→fuc = ˜uf. Finally, call Newton on the fine grid problem using ˜uf as an initial guess. How many Newton
+iterations does it take to converge now?
+Page 1 of 1

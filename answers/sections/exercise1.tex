@@ -1,0 +1,237 @@
+\section{Exercise 1: One-dimensional Burgers' equation}
+We solve
+\begin{equation}
+ u_t+u u_x=\nu u_{xx},\qquad 0<x<1,\quad
+ u(0,t)=1,\quad u(1,t)=0.
+ \label{eq:burgers}
+\end{equation}
+The grid contains both endpoints: $x_i=(i-1)h$ for $i=1,\ldots,m$, with
+$h=1/(m-1)$. This follows the Unit 14 notebook\,\cite{unit14}.
+Python arrays have shape $(m,1)$, with indices $0,\ldots,m-1$.
+
+\parttitle{(a) Discrete residual and boundary conditions}
+For an interior node, implicit Euler with the prescribed upwind difference gives
+\begin{equation}
+ F_i(\mathbf U)=\frac{U_i-U_i^{k-1}}{\Delta t}
+ +\frac{U_i^2-U_iU_{i-1}}{h}
+ -\frac{\nu}{h^2}(U_{i+1}-2U_i+U_{i-1}).
+ \label{eq:residual}
+\end{equation}
+Here $\mathbf U=\mathbf U^k$ is the unknown at the current time step.
+The boundary equations are $F_1=U_1-u_a$ and $F_m=U_m-u_b$.
+Thus every component of the residual must vanish, including both boundary rows.
+Listing~\ref{lst:burgers} is the complete residual function with its NumPy import.
+The one-dimensional views \texttt{u} and \texttt{uOld} contain the column entries.
+% BEGIN GENERATED fun_burgers
+\begin{lstlisting}[caption={Upwind Burgers residual, extracted from the executable source.},label={lst:burgers}]
+import numpy as np
+
+def fun_burgers(uk, ukp, dt, h, nu, ua, ub):
+    m = ukp.size
+    u = uk[:, 0]
+    uOld = ukp[:, 0]
+    f = np.zeros((m, 1), dtype=np.float64)
+    f[0, 0] = u[0] - ua
+    for i in range(1, m-1):
+        f[i, 0] = ((u[i] - uOld[i]) / dt
+                + u[i] * (u[i] - u[i-1]) / h
+                - nu * (u[i+1] - 2*u[i] + u[i-1]) / h**2)
+    f[m-1, 0] = u[m-1] - ub
+    return f
+\end{lstlisting}
+% END GENERATED fun_burgers
+
+\parttitle{(b) Analytical Jacobian}
+The derivative of $U_i^2-U_iU_{i-1}$ with respect to $U_{i-1}$ is $-U_i$;
+its derivative with respect to $U_i$ is $2U_i-U_{i-1}$.
+The diffusion term contributes $-\nu/h^2$ to each neighbouring entry
+and $2\nu/h^2$ to the diagonal. Consequently,
+\begin{equation}
+ \boxed{\begin{aligned}
+ \frac{\partial F_i}{\partial U_{i-1}}&=-\frac{U_i}{h}-\frac{\nu}{h^2},\\
+ \frac{\partial F_i}{\partial U_i}&=\frac{1}{\Delta t}
+                  +\frac{2U_i-U_{i-1}}{h}+\frac{2\nu}{h^2},\\
+ \frac{\partial F_i}{\partial U_{i+1}}&=-\frac{\nu}{h^2}.
+ \end{aligned}}
+ \label{eq:jacobian}
+\end{equation}
+Other entries in an interior row are zero. The boundary rows of the Jacobian
+are the corresponding rows of the identity matrix.
+
+\clearpage
+\parttitle{(c) Upwind solution at $T=1$}
+The prescribed parameters are $\nu=0.01$, $\Delta t=0.01$ and $m=100$.
+There are 100 time steps and $h=1/99$.
+The initial profile is $U_i^0=1$ for $x_i\leq0.1$ and $U_i^0=0$ otherwise.
+The value at the jump is chosen to belong to the left plateau.
+On this grid there is no node exactly at $x=0.1$.
+
+At each time step, the previous solution is the initial Newton guess.
+Following the Unit 14 notebook, the update is undamped:
+\begin{equation}
+ J(\mathbf U^{(\ell)})\boldsymbol\delta^{(\ell)}
+ =-\mathbf F(\mathbf U^{(\ell)}),\qquad
+ \mathbf U^{(\ell+1)}=\mathbf U^{(\ell)}+\boldsymbol\delta^{(\ell)}.
+ \label{eq:newton}
+\end{equation}
+The reported runs use its forward-difference Jacobian with increment
+$\varepsilon=10^{-7}$:
+\begin{equation}
+ J_{ij}\approx\frac{F_i(\mathbf U+\varepsilon\mathbf e_j)-F_i(\mathbf U)}{\varepsilon}.
+ \label{eq:fdjac}
+\end{equation}
+The stopping statistic is the Euclidean norm of the full residual,
+$\|\mathbf F\|_2\leq10^{-6}$, rather than its square or a step norm.
+The tolerance and the limit of ten Newton updates are implementation settings
+from the notebook. The loop enforces that limit directly, correcting its
+\texttt{k <= maxk} off-by-one. All successful runs use at most five updates
+per time step, so that correction does not affect their results.
+Iteration counts exclude each initial guess.
+
+The sum over the 100 time steps is \textbf{\val{Nup100total_updates} Newton updates}.
+The first time step uses four; the remaining 99 each use three.
+The largest final residual norm over all steps is
+\sci{Nup100max_final_residual}. Figure~\ref{fig:upwind} below shows the final profile
+alongside the prescribed initial data.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=.79\linewidth]{figures/burgers_upwind.pdf}
+ \caption{Upwind Burgers solution with $m=100$, $\nu=0.01$ and
+ $\Delta t=0.01$. The solid curve is the converged solution at $T=1$;
+ the dashed curve is the initial step. The black points mark the fixed boundaries.}
+ \label{fig:upwind}
+\end{figure}
+
+\parttitle{(d) Average numerical wave speed for $h=0.01$}
+Using the stated estimator, define
+\begin{equation}
+ p(t)=\frac1m\sum_{i=1}^m U_i(t),\qquad
+ c_{\mathrm{num}}=\frac{p(1)-p(0)}{1-0}.
+ \label{eq:speed}
+\end{equation}
+An endpoint-inclusive grid with $h=0.01$ has $m=101$ points, so this part
+requires a separate run. With $\nu=0.01$ and $\Delta t=0.01$, it gives
+\[
+ p(0)=\six{Nup101p0},\qquad p(1)=\six{Nup101p1},\qquad
+ \boxed{c_{\mathrm{num}}=\six{Nup101speed}.}
+\]
+The node at $x=0.1$ has initial value one. For comparison, the 100-point
+experiment gives $p(0)=\six{Nup100p0}$,
+$p(1)=\six{Nup100p1}$ and $c_{\mathrm{num}}=\six{Nup100speed}$.
+Both calculations use $1/m$ exactly as prescribed, without replacing it by $h$.
+
+\clearpage
+\parttitle{(e) Downwind convection and reduced viscosity}
+Replacing the backward spatial difference by the prescribed forward difference
+changes the interior residual to
+\begin{equation}
+ F_i^{\mathrm{down}}(\mathbf U)=\frac{U_i-U_i^{k-1}}{\Delta t}
+       +\frac{U_iU_{i+1}-U_i^2}{h}
+       -\frac{\nu}{h^2}(U_{i+1}-2U_i+U_{i-1}).
+ \label{eq:downwind}
+\end{equation}
+The boundary rows are unchanged. The time-stepping code and Newton settings
+are those specified above. For the analytical check, the three interior
+Jacobian entries become
+\begin{equation}
+ \left(\frac{\partial F_i^{\mathrm{down}}}{\partial U_{i-1}},
+ \frac{\partial F_i^{\mathrm{down}}}{\partial U_i},
+ \frac{\partial F_i^{\mathrm{down}}}{\partial U_{i+1}}\right)
+ =\left(-\frac{\nu}{h^2},\ 
+ \frac1{\Delta t}+\frac{U_{i+1}-2U_i}{h}+\frac{2\nu}{h^2},\ 
+ \frac{U_i}{h}-\frac{\nu}{h^2}\right).
+ \label{eq:downjac}
+\end{equation}
+
+All experiments in this part use $m=100$, so $h=1/99$.
+They retain $\Delta t=0.01$ and target $T=1$.
+With $\nu=0.01$, downwind convection converges at every time step,
+using \textbf{\val{Ndown100total_updates} Newton updates} in total.
+The first step uses four updates; each remaining step uses three.
+Its largest final residual is \sci{Ndown100max_final_residual}.
+
+\begin{table}[H]
+ \centering
+ \caption{Burgers experiments with $m=100$ and $\Delta t=0.01$.
+ Counts are sums of Newton updates. Each successful run has $p(0)=0.1$.
+ A dash denotes an unavailable result after failure at the first time step.}
+ \label{tab:burgers}
+ \begin{tabular}{llrrr}
+ \toprule
+ Convection & $\nu$ & Updates & $p(1)$ & $c_{\mathrm{num}}$\\
+ \midrule
+ Upwind & $0.01$ & \val{Nup100total_updates} & \six{Nup100p1} & \six{Nup100speed}\\
+ Downwind & $0.01$ & \val{Ndown100total_updates} & \six{Ndown100p1} & \six{Ndown100speed}\\
+ Downwind & $0.001$ & 10 (failed) & -- & --\\
+ Upwind & $0.001$ & \val{Nup_lowtotal_updates} & \six{Nup_lowp1} & \six{Nup_lowspeed}\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+At $\nu=0.001$, the original upwind formula converges through all 100 time
+steps with \textbf{\val{Nup_lowtotal_updates} Newton updates}. One step uses five updates, three use four and 96 use three. The maximum final residual is
+\sci{Nup_lowmax_final_residual}. The wave-speed estimate is
+\textbf{\six{Nup_lowspeed}}. Figure~\ref{fig:comparison} below compares all three
+completed profiles on the same axes. Reducing viscosity steepens the upwind
+front, but its estimated displacement is smaller. The downwind profile at
+$\nu=0.01$ travels farther than the upwind profile at the same viscosity.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=.83\linewidth]{figures/burgers_comparison.pdf}
+ \caption{Completed Burgers profiles at $T=1$ for $m=100$ and
+ $\Delta t=0.01$. The low-viscosity downwind experiment is omitted because
+ its first nonlinear solve fails.}
+ \label{fig:comparison}
+\end{figure}
+
+\clearpage
+\parttitle{(e) Failure of the low-viscosity downwind experiment}
+For $\nu=0.001$, undamped Newton does not converge within ten updates at
+$t=0.01$. The initial residual norm is $8.9736\times10^1$.
+It rises to $1.4586\times10^8$ after the first update and remains
+$3.4358\times10^4$ after update ten. Figure~\ref{fig:failure} below shows the residual
+history of this failed solve.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=.85\linewidth]{figures/downwind_failure.pdf}
+ \caption{Newton residuals for the first downwind time step with
+ $m=100$, $\Delta t=0.01$ and $\nu=0.001$. The initial guess is the step profile.
+ The dotted line is the absolute residual tolerance $10^{-6}$.}
+ \label{fig:failure}
+\end{figure}
+The failed iterate is not accepted as a time-step solution. Therefore
+neither $u(x,1)$ nor a wave speed at $T=1$ is available for this run.
+Allowing eleven updates, as the notebook's loop condition would do, still
+leaves a residual of $8.5955\times10^3$ at the first time step.
+A separate diagnostic with a cap of 100 updates also fails there, with final
+residual $1.5149\times10^3$. These are observations about this Newton
+iteration; they do not prove that the nonlinear equations have no root.
+No damping or altered spatial formula is introduced to obtain a replacement result.
+
+The spatial differences explain why the reduced-viscosity downwind case is
+problematic. For a smooth profile, Taylor expansion gives
+\begin{equation}
+ \frac{u(x)-u(x-h)}h=u_x-\frac h2u_{xx}+O(h^2),\qquad
+ \frac{u(x+h)-u(x)}h=u_x+\frac h2u_{xx}+O(h^2).
+ \label{eq:spatialtaylor}
+\end{equation}
+Considering the leading spatial error, upwind adds diffusion $uh/2$,
+whereas downwind subtracts it. On the plateau $u\approx1$, $h/2\approx0.00505$.
+Thus $\nu-uh/2$ is positive for $\nu=0.01$ but negative for $\nu=0.001$.
+This is a local explanation of the spatial behaviour, rather than a full
+stability proof for the nonlinear implicit scheme.
+
+The speed differences also reflect the prescribed product discretisation.
+For example, the exact algebraic identity
+\begin{equation}
+ U_i(U_i-U_{i-1})=
+ \tfrac12(U_i^2-U_{i-1}^2)+\tfrac12(U_i-U_{i-1})^2
+ \label{eq:nonconservative}
+\end{equation}
+contains an extra positive term compared with a difference of the flux
+$u^2/2$. Since convection is subtracted in the time evolution, this term
+reduces the growth of the discrete mass. The downwind identity has the
+opposite sign for its squared difference. A steep front makes these terms
+more significant. Consequently the measured speeds should be treated as
+properties of these discrete experiments. Convergence of the residual does
+not by itself establish accuracy of the wave speed.

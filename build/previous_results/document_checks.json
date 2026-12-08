@@ -1,0 +1,39 @@
+{
+  "pages": 9,
+  "listings": 3,
+  "figures": 6,
+  "tables": 2,
+  "all_numerical_checks_passed": true,
+  "exact_excerpts": true,
+  "standalone_answers_dependencies": [
+    "figures/burgers_comparison.pdf",
+    "figures/burgers_upwind.pdf",
+    "figures/cg_residuals.pdf",
+    "figures/diffusion_anisotropic.pdf",
+    "figures/diffusion_isotropic.pdf",
+    "figures/downwind_failure.pdf",
+    "sections/checks_sources.tex",
+    "sections/exercise1.tex",
+    "sections/exercise2.tex",
+    "sections/numbers.tex"
+  ],
+  "figure_following_page_statement": true,
+  "page_boundary_issues": [],
+  "no_overfull_boxes": true,
+  "no_undefined_references": true,
+  "displayed_positions_and_speeds": {
+    "up100.p0": "0.100000",
+    "up100.p1": "0.559333",
+    "up100.speed": "0.459333",
+    "up101.p0": "0.108911",
+    "up101.p1": "0.568589",
+    "up101.speed": "0.459678",
+    "down100.p0": "0.100000",
+    "down100.p1": "0.649213",
+    "down100.speed": "0.549213",
+    "up_low.p0": "0.100000",
+    "up_low.p1": "0.472318",
+    "up_low.speed": "0.372318"
+  },
+  "all_automatic_document_checks_passed": true
+}

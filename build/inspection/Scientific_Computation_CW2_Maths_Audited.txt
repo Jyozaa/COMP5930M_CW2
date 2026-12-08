@@ -1,0 +1,267 @@
+
+PAGE 1
+Scientific Computation — Audited Mathematical
+Reference
+For gpt_copy_cw2.pdf | faithful notation separated from implementation notes
+Reference prepared from the visible, rendered assessment brief
+7 December 2026
+Source and scope. The authority for this reference is the visible rendered content
+of gpt_copy_cw2.pdf (9 pages). The intentional black redactions are not interpreted.
+Part A transcribes the mathematical notation as printed (with typographic cleanup
+only) and records the requested numerical settings. Part B contains our own imple-
+mentation clarifications and flags possible brief errors. It must not be mistaken for
+additional assignment instructions. This is a companion reference, not a replacement
+for the original brief or Unit 14/18/20 templates.
+Part A — As printed in the original brief
+Exercise 1 — One-dimensional Burgers’ equation (pages 2–4)
+Governing PDE, equation (1) — page 2
+𝜕𝑢
+𝜕𝑡+ 𝑢𝜕𝑢
+𝜕𝑥= 𝜈𝜕2𝑢
+𝜕𝑥2.
+(1)
+The brief specifies boundary conditions 𝑢(𝑎, 𝑡) = 𝑢𝑎, 𝑢(𝑏, 𝑡) = 𝑢𝑏for all 𝑡, and an initial condition
+𝑢(𝑥, 0) = 𝑢0(𝑥). The printed symbol for kinematic viscosity is 𝜈(Greek nu); it specifies 𝜈= 0
+for inviscid and 𝜈> 0 for viscous Burgers’ equation.
+Upwind spatial convection term — page 2
+𝑈𝑘
+𝑖(𝑈𝑘
+𝑖−𝑈𝑘
+𝑖−1
+ℎ
+) .
+Implicit-Euler discrete residual, equation (2) — page 2
+𝐹𝑖(U) = 𝑈𝑘
+𝑖−𝑈𝑘−1
+𝑖
+Δ𝑡
++ 𝑈𝑘
+𝑖(𝑈𝑘
+𝑖−𝑈𝑘
+𝑖−1
+ℎ
+) −𝜈(𝑈𝑘
+𝑖+1 −2𝑈𝑘
+𝑖+ 𝑈𝑘
+𝑖−1
+ℎ2
+) = 0.
+(2)
+The printed interior-node range is 𝑖= 2, 3, … , 𝑚−1, with 𝑚uniformly distributed nodes and
+spatial grid size ℎ.
+1(a) — page 2–3 [6 marks]
+Implement the residual function using the printed function signature (shown here without
+adding the absent colon):
+1
+
+
+PAGE 2
+def fun_burgers( uk, ukp, dt, h, nu, ua, ub )
+As defined in the brief: uk is U𝑘(size 𝑚), ukp is U𝑘−1, dt is Δ𝑡, h is spatial grid size, and nu is 𝜈.
+Enforce 𝑢(0, 𝑡) = 𝑢𝑎and 𝑢(1, 𝑡) = 𝑢𝑏. Follow Unit 14.
+1(b) — page 3 [4 marks]
+Derive the three nonzero elements of Jacobian row 𝑖for equation (2):
+𝜕𝐹𝑖
+𝜕𝑈𝑖−1
+,
+𝜕𝐹𝑖
+𝜕𝑈𝑖
+,
+𝜕𝐹𝑖
+𝜕𝑈𝑖+1
+.
+These expressions are questions to be derived, not given formulas.
+1(c) — page 3 [2 marks]
+Solve equation (2) using fun_burgers.py and the PDE solver template from Unit 14, with 𝜈=
+0.01, Δ𝑡= 0.01, 𝑚= 100, 𝑇= 1. The initial condition is a unit step at 𝑥= 0.1 (Figure 1,
+page 4), with 𝑢(0, 𝑡) = 1, 𝑢(1, 𝑡) = 0. Plot 𝑢(𝑥, 𝑇) at 𝑇= 1 and report the sum of Newton
+iterations over all time steps.
+1(d) — page 3 [1 mark]
+Find average numerical wave speed 𝑐num for 𝜈= 0.01, Δ𝑡= 0.01, ℎ= 0.01. The printed hint
+estimates the wavefront position as
+𝑝(𝑡) = 1
+𝑚
+𝑚
+∑
+𝑖=1
+𝑢𝑖(𝑡).
+Use 𝑝(0) and 𝑝(1) to estimate the average wave speed. The factor printed is 1/𝑚, not ℎ; this
+section does not replace it with a different formula.
+1(e) — pages 3–4 [7 marks]
+Replace the convection discretisation by the downwind formula, equation (3):
+𝑈𝑘
+𝑖(𝑈𝑘
+𝑖+1 −𝑈𝑘
+𝑖
+ℎ
+) .
+(3)
+With 𝑚= 100, Δ𝑡= 0.01, 𝜈= 0.01, plot the solution at 𝑇= 1, report total Newton iterations
+and average 𝑐num. Then repeat the downwind experiment with 𝜈= 0.001, address numerical
+convergence, repeat with the original upwind formula for 𝜈= 0.001, compare, and report the
+requested wave speed.
+Exercise 2 — Anisotropic diffusion and conjugate gradient (pages 5–7)
+PDE, equation (4) — page 5
+−(𝜇𝑥
+𝜕2𝑢
+𝜕𝑥2 + 𝜇𝑦
+𝜕2𝑢
+𝜕𝑦2 ) = 𝑓(𝑥, 𝑦),
+(𝑥, 𝑦) ∈(0, 1) × (0, 1).
+(4)
+The printed boundary condition is 𝑢= 0 on Γ (boundary of the unit square). The conductivity
+coefficients are 𝜇𝑥> 0 and 𝜇𝑦> 0.
+2
+
+
+PAGE 3
+2(a) — page 5 [6 marks]
+The two printed second-order finite differences are
+𝜕2𝑢
+𝜕𝑥2 ≈𝑢𝑖−1,𝑗−2𝑢𝑖,𝑗+ 𝑢𝑖+1,𝑗
+ℎ2
+,
+𝜕2𝑢
+𝜕𝑦2 ≈𝑢𝑖,𝑗−1 −2𝑢𝑖,𝑗+ 𝑢𝑖,𝑗+1
+ℎ2
+.
+The resulting printed discrete equation is
+−𝜇𝑥(𝑢𝑖−1,𝑗−2𝑢𝑖,𝑗+ 𝑢𝑖+1,𝑗
+ℎ2
+) −𝜇𝑦(𝑢𝑖,𝑗−1 −2𝑢𝑖,𝑗+ 𝑢𝑖,𝑗+1
+ℎ2
+) = 𝑓𝑖,𝑗.
+The question asks you to find the following stencil (its entries are not supplied by the brief):
+𝑆= [
+𝑠11
+𝑠12
+𝑠13
+𝑠21
+𝑠22
+𝑠23
+𝑠31
+𝑠32
+𝑠33
+] .
+2(b) — page 5 [5 marks]
+Modify the laplacianMatrix function from Unit 20 using the anisotropic coefficients 𝜇𝑥, 𝜇𝑦and
+the stencil from 2(a). Include source code for laplacianMatrix( mux, muy, n ).
+2(c) — page 6 [3 marks]
+The brief prints a laplaceF(u,A,n) example. The core as-printed Python listing is reproduced
+below, without repairing its loop placement or making other changes:
+def laplaceF( u, A, n ):
+N = n**2
+f = sp.sparse.lil_array((N, 1), dtype=np.float64)
+# Find the internal nodes and the boundary nodes
+intNodes, extNodes = boundaryConditions(n)
+# Evaluate the nonlinear Laplacian equation
+Au = A[intNodes,:] @ u
+Fu = sp.sparse.lil_array((N, 1), dtype=np.float64)
+# Evaluate the nonlinear function F(x,y)
+for k in intNodes:
+Fu[k,0] = source_function(k,n)
+f[intNodes] = Au - Fu[intNodes]
+# Set value of U at boundary nodes
+f[extNodes] = u[extNodes]
+return f.tocsc()
+Implement source_function(k,n), returning the indicator function from equation (5):
+𝑓(𝑥, 𝑦) ∶= {1,
+if 𝑥≥0.1 and 𝑥≤0.3 and 𝑦≥0.1 and 𝑦≤0.3,
+0,
+otherwise.
+(5)
+3
+
+
+PAGE 4
+The inequalities in the printed brief are inclusive (≥and ≤). Figure 2 (page 7) shows the heat-
+source square in red. The printed hint says to recover the coordinates (𝑥, 𝑦) from the long-vector
+index 𝑘and the number of grid points 𝑛in one direction. Include the function source code.
+2(d) — page 7 [2 marks]
+Use the Unit 18 solver with unpreconditioned conjugate gradient (CG), with scipy.sparse.linalg.cg
+permitted. The printed parameters are ℎ= 0.05, 𝜇𝑥= 1, 𝜇𝑦= 1, tol = 10−6. Plot the solution
+surface and report the CG iteration count.
+2(e) — page 7 [4 marks]
+The brief literally says: “Repeat the experiment from (e)”.
+It then specifies 𝜇𝑥= 0.1 and
+𝜇𝑥= 0.01 in two experiments, each with 𝜇𝑦= 1, conjugate gradient without a preconditioner
+and tol = 10−6. Plot both solution surfaces and report each CG iteration count.
+As-printed inconsistency: Part 2(e) refers to itself. The likely intended reference is
+2(d), but this is an inference, not a corrected quotation.
+Report requirements visible in the brief (pages 1, 8–9)
+The uploaded PDF’s cover prints “Coursework 1”, although the filename is gpt_copy_cw2.pdf.
+It specifies one PDF, no more than 10 pages, and 40 marks total (20 marks per exercise). Page
+9 says to submit via Turnitin, prepared in Word or LaTeX; handwritten mathematical formulas
+are permitted if legible but the document must include some typeset text. The black redaction
+boxes are intentional and are not analysed here.
+Part B — Implementation notes and ambiguity log (NOT
+printed instructions)
+1. Greek letter and operator corruption. Extractors may turn 𝜕into ω, 𝜈into ε, 𝜇into a
+different glyph and minus signs into arrows. Equations (1)–(5) above were checked visually
+from the rendered PDF.
+2. Superscripts mean different things. In 𝑈𝑘
+𝑖, 𝑘is a time-step index; in ℎ2, the 2 is an
+exponent. In 𝑈𝑘−1
+𝑖
+the entire 𝑘−1 belongs to the superscript, not the subscript.
+3. 1(a) code header. The printed def fun_burgers(...) line has no trailing colon. Actual
+Python needs :. The missing colon is a feature of the printed example, not a mathematical
+requirement.
+4. 1(c) versus 1(d) grid spacing. If 𝑚= 100 includes both endpoints on [0, 1], then ℎ=
+1/(𝑚−1) = 1/99, not exactly 0.01. The brief also explicitly sets ℎ= 0.01 in 1(d). Check
+the Unit 14 template’s node convention rather than silently choosing a different grid.
+5. 1(d) wavefront estimate. The printed 𝑝(𝑡) = 𝑚−1 ∑𝑖𝑢𝑖(𝑡) is not silently replaced with
+ℎ∑𝑖𝑢𝑖(𝑡). Use the given hint as the starting point; identify any alternative interpretation
+explicitly.
+6. 1(e) convection sign and direction. The upwind numerator is 𝑈𝑘
+𝑖−𝑈𝑘
+𝑖−1; the downwind
+numerator is 𝑈𝑘
+𝑖+1 −𝑈𝑘
+𝑖. These must not be swapped.
+7. 2(a) sign and coordinates. The diffusion PDE has a leading minus before both terms.
+The 𝑥-difference changes the 𝑖index, and the 𝑦-difference changes the 𝑗index. The sten-
+cil requested in 2(a) should be derived from this exact convention, not imported without
+checking.
+8. 2(c) code formatting. The example places f[intNodes] = Au - Fu[intNodes] inside the
+source-function loop. That is faithfully reproduced in Part A. Whether to refactor it is an
+4
+
+
+PAGE 5
+implementation decision to validate separately; the brief does not instruct you to change
+it. source_function is required to return the value of the indicator function with inclusive
+boundaries.
+9. 2(c) flattened indexing. How 𝑘maps to (𝑥, 𝑦) depends on the ordering in Unit 20 / bound-
+aryConditions(n); the assignment itself does not specify row-major versus column-major
+ordering. Do not assume without checking the supplied code.
+10. 2(d–e) tolerance and CG iteration count. Preserve the printed tolerance 10−6 and the
+instruction to use no preconditioner. Check the installed SciPy function signature and
+define the iteration-counting convention consistently; do not invent results.
+11. 2(e) self-reference.
+Treat “Repeat the experiment from (e)” as an apparent typo and
+explain that reading it as a reference to 2(d) is an interpretation.
+12. Numbering and title. The file name implies CW2, but its printed title is “Coursework 1”.
+This reference does not silently change the cover text.
+Final visual-check checklist
+□Compare each sign, Greek symbol, exponent, subscript, inequality and equation number
+against the original rendered PDF.
+□Compare the full 1(a) and 2(c) function names and arguments against the printed listings.
+□Check all case-specific 𝜈, Δ𝑡, ℎ, 𝑚, 𝑇, 𝜇𝑥, 𝜇𝑦and tol values.
+□Cross-check the mesh and flattened-vector conventions using the actual Unit 14, 18 and
+20 templates.
+□For ambiguous statements, preserve the original wording and clearly label any assumption
+used in code or report.
+□Use the source PDF as final authority; this reference is a readable aid, not a substitute for
+it.
+Suggested instruction when attaching both files to another chat
+Read the original rendered gpt_copy_cw2.pdf as the source of truth.
+Use Scien-
+tific_Computation_CW2_Maths_Audited.md or its companion PDF only as a mathemat-
+ically readable aid. Part A is a careful transcription of visible equations and settings,
+while Part B contains clarifications and flagged ambiguities not present as instruc-
+tions in the brief. If there is any discrepancy, check the rendered original and report
+it before implementing. Ignore the intentional black redaction boxes. Do not silently
+change signs, indices, tolerances or numerical parameters; use the provided lecture
+templates to resolve grid and indexing conventions.
+5

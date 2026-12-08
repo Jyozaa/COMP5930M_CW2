@@ -1,0 +1,292 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+1 / 15
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Definition of a differential equation (DE)
+▶A differential equation is an equation where the unknown u(t)
+to be solved is a function instead of a number/vector
+▶The unknown function itself depends on one or more
+independent variables, for example t for time.
+▶In addition, the equation must contain at least one derivative
+wrt to the independent variable, e.g. u′(t) := du
+dt .
+2 / 15
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Examples of simple differential equations
+Example: The differential equation u′(t) = f (t), where f (t) is
+some given continuous function, has the solution
+u(t) =
+Z t
+a
+f (s)ds,
+i.e. u(t) is an anti-derivative of f (t) (different for each a)
+Example: The differential equation u′(t) = au(t) has the solution
+u(t) = c exp(at),
+where c is any constant. This can be verified by differentiating the
+function u(t) and plugging the derivative into the DE.
+3 / 15
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Examples of simple differential equations
+Example: The differential equation u′(t) = f (t), where f (t) is
+some given continuous function, has the solution
+u(t) =
+Z t
+a
+f (s)ds,
+i.e. u(t) is an anti-derivative of f (t) (different for each a)
+Example: The differential equation u′(t) = au(t) has the solution
+u(t) = c exp(at),
+where c is any constant. This can be verified by differentiating the
+function u(t) and plugging the derivative into the DE.
+3 / 15
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Modelling with differential equations
+▶DEs are useful for mathematical modelling since many physical
+equations can be formulated in terms of the rate-of-change.
+▶If u(t) represents a physical quantity, then u′(t) represents its
+instantaneous growth, u′′(t) represents its acceleration etc.
+▶If u(s) represents a curve in space where s is an arc-length
+parameter, then du
+ds represent the tangent of the curve, d2u
+ds2
+represents the curvature etc.
+4 / 15
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Example: Newtonian physics
+▶Newton’s Second Law states that an object with mass m
+under an external force F(t) will undergo acceleration a(t):
+ma(t) = mv′(t) = F(t)
+where v(t) is the velocity and a(t) = v′(t) the acceleration.
+▶An object in free-fall experiences a constant force F = gm due
+to gravity. It will also experience air resistance, which can be
+assumed to act proprotional to the square of its velocity:
+mv′(t) = gm −cv(t)2.
+We can observe that an object in free-fall will accelerate until
+it reaches terminal velocity equal to vterm =
+q
+gm
+c .
+5 / 15
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Differential equations
+Example: Newtonian physics
+▶Newton’s Second Law states that an object with mass m
+under an external force F(t) will undergo acceleration a(t):
+ma(t) = mv′(t) = F(t)
+where v(t) is the velocity and a(t) = v′(t) the acceleration.
+▶An object in free-fall experiences a constant force F = gm due
+to gravity. It will also experience air resistance, which can be
+assumed to act proprotional to the square of its velocity:
+mv′(t) = gm −cv(t)2.
+We can observe that an object in free-fall will accelerate until
+it reaches terminal velocity equal to vterm =
+q
+gm
+c .
+5 / 15
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Types of differential equations
+Basic types of differential equations
+▶Linear:
+u(n)(t) + an−1(t)u(n−1) . . . + a1(t)u′(t) + a0(t)u(t) = b(t)
+▶Homogeneous: Right-hand side is equal to zero:
+u(n)(t) + an−1(t)u(n−1) . . . + a1(t)u′(t) + a0(t)u(t) = 0
+▶Autonomous: Every term depends on u, u′, . . . but not t:
+u(n)(t) + an−1u(n−1) . . . + a1u′(t) + a0u(t) = b
+6 / 15
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Types of differential equations
+Linearity of solutions to linear DEs
+Assume we want to solve the linear inhomogeneous DE:
+u′(t) = f (t)u(t) + g(t).
+If we can find the general solution of the homogeneous DE:
+u′
+h(t) = f (t)uh(t)
+and any particular solution of the inhomogeneous DE:
+u′
+ih(t) = f (t)uih(t) + g(t)
+The general solution is obtained as a sum of the two: u = uh + uih.
+7 / 15
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General closed-form solutions of differential equations
+General solution of first-order linear differential equations
+Theorem: The first-order linear DE u′(t) = f (t)u(t) + g(t) has
+the solution
+u(t) = ceF(t) + eF(t)
+Z
+g(s)e−F(s) ds,
+c is a constant
+where F(t) :=
+R t
+a f (s) ds is the anti-derivative of f (t) (called the
+integrating factor in some texts).
+While this formula looks useful, in practice computing numerical
+solutions with it is not particularly easy.
+8 / 15
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General closed-form solutions of differential equations
+Order of differential equations
+▶The order of a DE is equal to n the highest derivative present
+in the equation, e.g. for a linear autonomous equation:
+u(n)(t) + an−1u(n−1)(t) . . . + a1u′(t) + a0u(t) = 0
+▶Every scalar differential equation of order n can be reduced to
+a system of n first-order differential equations:
+
+
+v′
+1(t)
+v′
+2(t)
+...
+v′
+n(t)
+
+=
+
+
+v2(t)
+v3(t)
+...
+−an−1vn(t) . . . −a1v2(t) −a0v1(t)
+
+
+where vk(t) = u(k−1)(t). This can lead to different numerical
+treatment of higher-order DEs.
+9 / 15
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General closed-form solutions of differential equations
+Initial value problems for differential equations
+▶If a first-order DE has a solution then that solution is only
+unique up to a constant c.
+▶To have a unique solution for a time-dependent equation
+u′(t) = f (u(t), t)
+we constrain the solution at an initial time, u(0) = u0, and
+then solve for t > 0. This is called an initial value problem.
+▶Higher-order DEs need more constraints – an n’th order DE
+generally needs n independent initial or terminal conditions
+10 / 15
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General closed-form solutions of differential equations
+Example: Simple gravity pendulum
+11 / 15
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General closed-form solutions of differential equations
+Example: Simple gravity pendulum
+The equation of motion of a rigid pendulum with length ℓis:
+d2θ
+dt2 + g
+ℓsin θ = 0
+This can be written using the angle θ and the angular velocity ω:
+dθ
+dt = ω,
+dω
+dt = −g
+ℓsin θ.
+For a unique solution, we set two initial conditions: θ0 and ω0.
+12 / 15
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Existence and uniquess of solutions to differential equations
+Theorem (Picard-Lindel¨of):The initial-value problem for the
+differential equation
+u′(t) = f (u(t), t),
+u(t0) = u0
+has a unique solution u(t) in [t0, ∞) if f : D →Rn is globally
+Lipschitz continuous in u, i.e. there exists L > 0 s.t.
+∥f (v1, t) −f (v2, t)∥≤L∥v1 −v2∥,
+for all v1, v2 ∈Rn, t ≥t0
+(An intuitive way to understand Lipschitz continuity is that a
+differentiable function is Lipschitz if the derivative is bounded
+everywhere, i.e.
+ df
+du
+ ≤L for some constant L.)
+13 / 15
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+General solution of nonlinear differential equations
+There is no general formula for the solution of the nonlinear DE
+u′(t) = f (u(t), t),
+even if the Picard-Lindel¨of theorem says that it exists. Only a
+limited number of nonlinear DEs have closed-form solutions.
+Conclusion: We need numerical approximations to solve most
+nonlinear differential equations.
+14 / 15
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 12: Basics of differential equations
+Summary
+Summary
+▶Basics of DEs: definition, examples, modelling with DEs
+▶General solutions for scalar linear DEs
+▶Existence and uniqueness of general nonlinear DEs
+15 / 15

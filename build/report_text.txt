@@ -1,0 +1,623 @@
+
+PAGE1
+COMP5930M Scientiﬁc Computation
+Coursework 2
+Joemugen Hoga Kirana (201737595)
+1
+Exercise 1: One-dimensional Burgers’ equation
+We solve
+ut + uux = νuxx,
+0 < x < 1,
+u(0, t) = 1,
+u(1, t) = 0.
+(1)
+The grid contains both endpoints: xi = (i −1)h for i = 1, . . . , m, with h = 1/(m −1). This follows the Unit 14
+notebook [1]. Python arrays have shape (m, 1), with indices 0, . . . , m −1.
+(a) Discrete residual and boundary conditions
+For an interior node, implicit Euler with the prescribed upwind diﬀerence gives
+Fi(U) = Ui −U k−1
+i
+∆t
++ U 2
+i −UiUi−1
+h
+−ν
+h2 (Ui+1 −2Ui + Ui−1).
+(2)
+Here U = Uk is the unknown at the current time step.
+The boundary equations are F1 = U1 −ua and
+Fm = Um −ub. Thus every component of the residual must vanish, including both boundary rows. Listing 1
+is the complete residual function with its NumPy import. The one-dimensional views u and uOld contain the
+column entries.
+Listing 1: Upwind Burgers residual, extracted from the executable source.
+import numpy as np
+def fun_burgers(uk, ukp, dt, h, nu, ua, ub):
+m = ukp.size
+u = uk[:, 0]
+uOld = ukp[:, 0]
+f = np.zeros((m, 1), dtype=np.float64)
+f[0, 0] = u[0] - ua
+for i in range(1, m-1):
+f[i, 0] = ((u[i] - uOld[i]) / dt
++ u[i] * (u[i] - u[i-1]) / h
+- nu * (u[i+1] - 2*u[i] + u[i-1]) / h**2)
+f[m-1, 0] = u[m-1] - ub
+return f
+(b) Analytical Jacobian
+The derivative of U 2
+i −UiUi−1 with respect to Ui−1 is −Ui; its derivative with respect to Ui is 2Ui −Ui−1. The
+diﬀusion term contributes −ν/h2 to each neighbouring entry and 2ν/h2 to the diagonal. Consequently,
+∂Fi
+∂Ui−1
+= −Ui
+h −ν
+h2 ,
+∂Fi
+∂Ui
+= 1
+∆t + 2Ui −Ui−1
+h
++ 2ν
+h2 ,
+∂Fi
+∂Ui+1
+= −ν
+h2 .
+(3)
+Other entries in an interior row are zero. The boundary rows of the Jacobian are the corresponding rows of the
+identity matrix.
+1
+
+
+PAGE2
+(c) Upwind solution at T = 1
+The prescribed parameters are ν = 0.01, ∆t = 0.01 and m = 100. There are 100 time steps and h = 1/99. The
+initial proﬁle is U 0
+i = 1 for xi ≤0.1 and U 0
+i = 0 otherwise. The value at the jump is chosen to belong to the
+left plateau. On this grid there is no node exactly at x = 0.1.
+At each time step, the previous solution is the initial Newton guess. Following the Unit 14 notebook, the update
+is undamped:
+J(U(ℓ))δ(ℓ) = −F(U(ℓ)),
+U(ℓ+1) = U(ℓ) + δ(ℓ).
+(4)
+The reported runs use its forward-diﬀerence Jacobian with increment ε = 10−7:
+Jij ≈Fi(U + εej) −Fi(U)
+ε
+.
+(5)
+The stopping statistic is the Euclidean norm of the full residual, ∥F∥2 ≤10−6, rather than its square or a
+step norm. The tolerance and the limit of ten Newton updates are implementation settings from the notebook.
+The loop enforces that limit directly, correcting its k <= maxk oﬀ-by-one. All successful runs use at most ﬁve
+updates per time step, so that correction does not aﬀect their results. Iteration counts exclude each initial
+guess.
+The sum over the 100 time steps is 301 Newton updates. The ﬁrst time step uses four; the remaining 99
+each use three. The largest ﬁnal residual norm over all steps is 1.47 × 10−7. Figure 1 shows the ﬁnal proﬁle
+alongside the prescribed initial data.
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+x
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+u(x, t)
+t = 0
+t = 1, upwind
+Boundary values
+Figure 1: Upwind Burgers solution with m = 100, ν = 0.01 and ∆t = 0.01. The solid curve is the converged
+solution at T = 1; the dashed curve is the initial step. The black points mark the ﬁxed boundaries.
+(d) Average numerical wave speed for h = 0.01
+Using the stated estimator, deﬁne
+p(t) = 1
+m
+m
+∑
+i=1
+Ui(t),
+cnum = p(1) −p(0)
+1 −0
+.
+(6)
+An endpoint-inclusive grid with h = 0.01 has m = 101 points, so this part requires a separate run. With
+ν = 0.01 and ∆t = 0.01, it gives
+p(0) = 0.108911,
+p(1) = 0.568589,
+cnum = 0.459678.
+The node at x = 0.1 has initial value one. For comparison, the 100-point experiment gives p(0) = 0.100000,
+p(1) = 0.559333 and cnum = 0.459333. Both calculations use 1/m exactly as prescribed, without replacing it by
+h.
+2
+
+
+PAGE3
+(e) Downwind convection and reduced viscosity
+Replacing the backward spatial diﬀerence by the prescribed forward diﬀerence changes the interior residual to
+F down
+i
+(U) = Ui −U k−1
+i
+∆t
++ UiUi+1 −U 2
+i
+h
+−ν
+h2 (Ui+1 −2Ui + Ui−1).
+(7)
+The boundary rows are unchanged. The time-stepping code and Newton settings are those speciﬁed above. For
+the analytical check, the three interior Jacobian entries become
+(∂F down
+i
+∂Ui−1
+, ∂F down
+i
+∂Ui
+, ∂F down
+i
+∂Ui+1
+)
+=
+(
+−ν
+h2 ,
+1
+∆t + Ui+1 −2Ui
+h
++ 2ν
+h2 , Ui
+h −ν
+h2
+)
+.
+(8)
+All experiments in this part use m = 100, so h = 1/99. They retain ∆t = 0.01 and target T = 1. With ν = 0.01,
+downwind convection converges at every time step, using 301 Newton updates in total. The ﬁrst step uses
+four updates; each remaining step uses three. Its largest ﬁnal residual is 2.09 × 10−8.
+Table 1: Burgers experiments with m = 100 and ∆t = 0.01.
+Counts are sums of Newton updates.
+Each
+successful run has p(0) = 0.1. A dash denotes an unavailable result after failure at the ﬁrst time step.
+Convection
+ν
+Updates
+p(1)
+cnum
+Upwind
+0.01
+301
+0.559333
+0.459333
+Downwind
+0.01
+301
+0.649213
+0.549213
+Downwind
+0.001
+10 (failed)
+–
+–
+Upwind
+0.001
+305
+0.472318
+0.372318
+At ν = 0.001, the original upwind formula converges through all 100 time steps with 305 Newton updates.
+One step uses ﬁve updates, three use four and 96 use three. The maximum ﬁnal residual is 4.57 × 10−7. The
+wave-speed estimate is 0.372318. Figure 2 compares all three completed proﬁles on the same axes. Reducing
+viscosity steepens the upwind front, but its estimated displacement is smaller. The downwind proﬁle at ν = 0.01
+travels farther than the upwind proﬁle at the same viscosity.
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+x
+0.0
+0.2
+0.4
+0.6
+0.8
+1.0
+u(x, 1)
+Upwind, ν = 0.01
+Downwind, ν = 0.01
+Upwind, ν = 0.001
+Figure 2: Completed Burgers proﬁles at T = 1 for m = 100 and ∆t = 0.01. The low-viscosity downwind
+experiment is omitted because its ﬁrst nonlinear solve fails.
+3
+
+
+PAGE4
+(e) Failure of the low-viscosity downwind experiment
+For ν = 0.001, undamped Newton does not converge within ten updates at t = 0.01. The initial residual norm
+is 8.9736×101. It rises to 1.4586×108 after the ﬁrst update and remains 3.4358×104 after update ten. Figure 3
+shows the residual history of this failed solve.
+0
+2
+4
+6
+8
+10
+Newton update number (0 is initial guess)
+10−6
+10−4
+10−2
+100
+102
+104
+106
+108
+‖F‖2
+Downwind, ν = 0.001, first time step
+Tolerance 10−6
+Figure 3: Newton residuals for the ﬁrst downwind time step with m = 100, ∆t = 0.01 and ν = 0.001. The
+initial guess is the step proﬁle. The dotted line is the absolute residual tolerance 10−6.
+The failed iterate is not accepted as a time-step solution. Therefore neither u(x, 1) nor a wave speed at T = 1 is
+available for this run. Allowing eleven updates, as the notebook’s loop condition would do, still leaves a residual
+of 8.5955×103 at the ﬁrst time step. A separate diagnostic with a cap of 100 updates also fails there, with ﬁnal
+residual 1.5149×103. These are observations about this Newton iteration; they do not prove that the nonlinear
+equations have no root. No damping or altered spatial formula is introduced to obtain a replacement result.
+The spatial diﬀerences explain why the reduced-viscosity downwind case is problematic. For a smooth proﬁle,
+Taylor expansion gives
+u(x) −u(x −h)
+h
+= ux −h
+2 uxx + O(h2),
+u(x + h) −u(x)
+h
+= ux + h
+2 uxx + O(h2).
+(9)
+Considering the leading spatial error, upwind adds diﬀusion uh/2, whereas downwind subtracts it. On the
+plateau u ≈1, h/2 ≈0.00505. Thus ν −uh/2 is positive for ν = 0.01 but negative for ν = 0.001. This is a local
+explanation of the spatial behaviour, rather than a full stability proof for the nonlinear implicit scheme.
+The speed diﬀerences also reﬂect the prescribed product discretisation. For example, the exact algebraic identity
+Ui(Ui −Ui−1) = 1
+2(U 2
+i −U 2
+i−1) + 1
+2(Ui −Ui−1)2
+(10)
+contains an extra positive term compared with a diﬀerence of the ﬂux u2/2. Since convection is subtracted in
+the time evolution, this term reduces the growth of the discrete mass. The downwind identity has the opposite
+sign for its squared diﬀerence. A steep front makes these terms more signiﬁcant. Consequently the measured
+speeds should be treated as properties of these discrete experiments. Convergence of the residual does not by
+itself establish accuracy of the wave speed.
+4
+
+
+PAGE5
+2
+Exercise 2: Anisotropic diﬀusion and conjugate gradient
+The problem is
+−µxuxx −µyuyy = f(x, y),
+(x, y) ∈(0, 1)2,
+u|Γ = 0,
+(11)
+with µx, µy > 0.
+Let xi = ih and yj = jh for the zero-based Python indices i, j = 0, . . . , n −1, where
+h = 1/(n −1).
+(a) Second-order ﬁnite-diﬀerence stencil
+Collecting coeﬃcients after substituting the two central diﬀerences gives
+−µxui−1,j + 2(µx + µy)ui,j −µxui+1,j −µyui,j−1 −µyui,j+1
+h2
+= fi,j.
+(12)
+In a physical stencil with x increasing to the right and y upwards,
+S = 1
+h2
+
+
+0
+−µy
+0
+−µx
+2(µx + µy)
+−µx
+0
+−µy
+0
+
+.
+(13)
+The positive centre arises from the leading minus signs in the PDE. The horizontal neighbours have coeﬃcient
+−µx/h2; the vertical neighbours have coeﬃcient −µy/h2.
+There are no diagonal neighbours.
+The spatial
+truncation error is O(h2) for suﬃciently smooth u.
+(b) Sparse matrix assembly
+Listing 2 adapts the actual Unit 20 notebook [2]. It includes its helper indexFD and the required imports. The
+convention k = in + j makes i the x index and j the y index. A move in x changes k by n; a move in y changes
+it by one. This follows the notebook’s indexing rather than the alternative ordering on slide 9. Assembly uses
+LIL format before conversion to CSC.
+Listing 2: Anisotropic matrix and indexing helper, extracted from the source.
+import numpy as np
+import scipy as sp
+def indexFD(i, j, n):
+return i*n + j
+def laplacianMatrix(mux, muy, n):
+N = n**2
+A = sp.sparse.lil_array((N, N), dtype=np.float64)
+h = 1. / (n-1)
+# Centre, x+, x-, y+, y-, as in Unit 20.
+stencil = np.array([2*(mux+muy), -mux, -mux,
+-muy, -muy]) / h**2
+for i in range(1, n-1):
+for j in range(1, n-1):
+localStencilIndices = [indexFD(i, j, n),
+indexFD(i+1, j, n),
+indexFD(i-1, j, n),
+indexFD(i, j+1, n),
+indexFD(i, j-1, n)]
+currentRow = indexFD(i, j, n)
+for m in range(5):
+A[currentRow, localStencilIndices[m]] += stencil[m]
+return A.tocsc()
+Boundary rows remain zero at this assembly stage, as in Unit 20. The prescribed zero boundary values are
+imposed separately in the solve.
+5
+
+
+PAGE6
+(c) Heat source from the long-vector index
+Inverting k = in + j gives i = ⌊k/n⌋and j = k mod n. Hence x = i/(n −1) and y = j/(n −1). The complete
+function in Listing 3 returns the indicator of [0.1, 0.3] × [0.1, 0.3], including its edges.
+Listing 3: Indicator source, extracted from the executable implementation.
+def source_function(k, n):
+i = k // n
+j = k % n
+x = i / (n-1)
+y = j / (n-1)
+if 0.1 <= x <= 0.3 and 0.1 <= y <= 0.3:
+return 1.
+return 0.
+For h = 0.05, the ﬁve coordinates in each direction are 0.10, 0.15, 0.20, 0.25, 0.30. Thus exactly 25 grid points
+have source value one. Coordinates are calculated by division; for example 6/20 = 0.3 retains the upper source
+edge in the comparison. In laplaceF, the assignment of the interior residual is made once after all source values
+have been set, matching Unit 20. This gives the same ﬁnal residual as the repeated assignment inside the loop
+printed in the brief.
+(d) Unpreconditioned CG for µx = µy = 1
+The prescribed spacing h = 0.05 gives n = 21 and N = 441 nodes. There are 361 interior unknowns; the
+remaining 80 values are ﬁxed at zero. Let I be the interior indices. Eliminating the boundary values gives
+AintuI = b,
+Aint = A[I, I],
+bk = f(xi, yj), k ∈I.
+(14)
+This matrix is symmetric. If v is extended by zero to the boundary, its quadratic form is
+vT Aintv = µx
+h2
+∑
+x edges
+(vi+1,j −vi,j)2 + µy
+h2
+∑
+y edges
+(vi,j+1 −vi,j)2 > 0
+(15)
+for nonzero v. Each grid edge is counted once. Zero diﬀerences on all edges together with zero boundary values
+would force v = 0. Thus the interior matrix meets the SPD assumption for CG [5]. Elimination is an exact
+treatment of the boundary conditions.
+The supplied Unit 18 covers quadrature [3]; it does not contain the solver named in the question. The imple-
+mentation therefore uses the speciﬁed Unit 20 assembly with SciPy CG as permitted by the brief. The iteration
+callback follows Unit 29 [6]. The initial vector is zero and no preconditioner is passed. Following the absolute
+norm test used in Unit 26 [4], the stopping condition is explicitly
+∥rℓ∥2 = ∥b −Aintu(ℓ)
+I ∥2 ≤10−6.
+(16)
+This is implemented by rtol=0.0, atol=1e-6; it is not a squared residual or the default relative tolerance.
+The limit is 3610 updates. Counts exclude the zero initial guess, for which ∥b∥2 = 5.
+CG converges in 54 updates, with info=0. The ﬁnal residual is 7.81×10−7; the preceding residual is 1.43×10−6,
+above the tolerance. The maximum nodal temperature is 0.011971 at (0.25, 0.25). The solution surface is shown
+on the following page.
+6
+
+
+PAGE7
+0.0
+0.5
+1.0
+x
+0.0
+0.5
+1.0
+y
+0.00
+0.01
+0.02
+0.03
+u(x, y)
+μx = 1, μy = 1
+0.000
+0.005
+0.010
+0.015
+0.020
+0.025
+0.030
+0.035
+u(x, y)
+Figure 4: Diﬀusion solution for µx = µy = 1 with h = 0.05, zero boundary data and source equal to one on
+[0.1, 0.3]2. Unpreconditioned CG uses the absolute tolerance 10−6. The vertical range and colour scale are
+shared with Figure 5.
+(e) Changing the horizontal conductivity
+The instruction to repeat part (e) is interpreted as referring to the experiment in part (d). Each new run retains
+h = 0.05 and µy = 1. The initial guess remains zero, with the same absolute tolerance 10−6. Table 2 gives the
+requested iteration counts. All three runs return info=0.
+Table 2: Unpreconditioned CG results. All residuals are Euclidean norms. The penultimate residual exceeds
+10−6 in each case.
+µx
+Updates
+Penultimate residual
+Final residual
+max ui,j
+1
+54
+1.43 × 10−6
+7.81 × 10−7
+0.011971
+0.1
+77
+1.18 × 10−6
+7.58 × 10−7
+0.027521
+0.01
+84
+1.01 × 10−6
+6.76 × 10−7
+0.034543
+Figure 5 shows both requested anisotropic surfaces. Lowering µx weakens heat diﬀusion in the x direction. The
+temperature becomes more conﬁned to the source’s horizontal range, while spreading farther in the y direction.
+The peak increases from 0.011971 in the isotropic experiment to 0.027521 and then 0.034543. Both anisotropic
+peaks occur at the grid point (0.20, 0.25). The plotting mesh uses indexing=’ij’ so that the anisotropy is not
+transposed when the long vector is reshaped.
+7
+
+
+PAGE8
+0.0
+0.5
+1.0
+x
+0.0
+0.5
+1.0
+y
+0.00
+0.01
+0.02
+0.03
+u(x, y)
+μx = 0.1, μy = 1
+0.0
+0.5
+1.0
+x
+0.0
+0.5
+1.0
+y
+0.00
+0.01
+0.02
+0.03
+u(x, y)
+μx = 0.01, μy = 1
+0.00
+0.01
+0.02
+0.03
+u(x, y)
+Figure 5: Diﬀusion surfaces for µx = 0.1 (left) and µx = 0.01 (right), with µy = 1. Both use h = 0.05 and zero
+boundary values. CG is unpreconditioned with absolute residual tolerance 10−6. Shared vertical and colour
+scales allow direct comparison.
+8
+
+
+PAGE9
+(e) Interpreting the CG iteration counts
+Figure 6 shows the complete residual histories. The update count increases from 54 to 77 and then 84 as µx
+decreases. This is numerical evidence for this source and mesh. It does not establish a universal monotonic
+relation between anisotropy and CG iterations.
+0
+20
+40
+60
+80
+CG update number (0 is initial guess)
+10−6
+10−5
+10−4
+10−3
+10−2
+10−1
+100
+101
+‖b −Aintu‖2
+μx = 1
+μx = 0.1
+μx = 0.01
+Tolerance
+Figure 6: True residual norms recomputed at every CG callback for µx ∈{1, 0.1, 0.01}, with µy = 1 and
+h = 0.05. Each run starts from zero. The dotted line is 10−6.
+In fact, these square-grid matrices all have the same spectral condition number. Substituting the discrete sine
+modes into the stencil gives
+λpq = 4
+h2
+[
+µx sin2
+(
+pπ
+2(n −1)
+)
++ µy sin2
+(
+qπ
+2(n −1)
+)]
+,
+p, q = 1, . . . , n −2.
+(17)
+The smallest eigenvalue has p = q = 1; the largest has p = q = n −2. For n = 21 this gives
+κ2(Aint) = cot2(π/40) ≈161.4476,
+(18)
+independent of the positive conductivities. The internal eigenvalue distribution changes, as does the weighting
+of the source in the eigenvectors. The condition number alone therefore does not explain the diﬀerent iteration
+counts. Unit 27 relates CG convergence to the spectrum, not just to the number of nonzero matrix entries [5].
+Numerical checks
+The analytical Burgers Jacobians were compared with independent central diﬀerences at a reproducible non-
+constant test vector. The relative inﬁnity-norm errors were below 1.3×10−10. Rerunning all completed Burgers
+experiments with the analytical Jacobian gave the same update counts; the largest diﬀerence across stored so-
+lution histories was below 2.9 × 10−10. Every saved time step was substituted back into its residual, conﬁrming
+the stated tolerance and boundary values.
+For diﬀusion, the stencil was checked on v(x, y) = x(1−x)y(1−y), whose exact discrete forcing is 2µxy(1−y)+
+2µyx(1−x). The largest stencil discrepancy was below 2.0×10−14. Each CG result was independently compared
+with a sparse direct solve of the same interior system. The largest nodal diﬀerence was below 4.2×10−9. Direct
+solution was used only for validation.
+The source-edge inclusion was checked at all 25 active nodes.
+The
+three required code listings were extracted from the executable ﬁles and checked for exact agreement with the
+embedded text.
+References
+[1] University of Leeds, COMP5930M Unit 14:
+One-dimensional PDE example in Python. Supplied slides and
+COMP5930M_Unit14.ipynb, cells 3–14.
+[2] University of Leeds, COMP5930M Unit 20: Nonlinear PDEs in 2D in Python. Supplied slides, pp. 7–10, and
+COMP5930M_Unit20.ipynb, cells 4–20.
+9
+
+
+PAGE10
+[3] University of Leeds, COMP5930M Unit 18: Numerical integration. Supplied slides.
+[4] University
+of
+Leeds,
+COMP5930M
+Unit
+26:
+Iterative
+solvers
+for
+linear
+systems
+in
+Python.
+Supplied
+COMP5930M_Unit26.ipynb, cells 5–10.
+[5] University of Leeds, COMP5930M Unit 27: The Conjugate Gradient Method. Supplied slides, pp. 5, 19–21.
+[6] University of Leeds, COMP5930M Unit 29: Preconditioned CG in Python. Supplied COMP5930M_Unit29.ipynb, cells
+8–12. Only the unpreconditioned call and callback convention were used.
+Generative AI use declaration
+OpenAI Codex was used to inspect the supplied materials and develop the mathematical derivations. It imple-
+mented the numerical experiments and drafted the report, including the LaTeX source. Veriﬁcation included
+automated numerical checks and visual inspection with this assistance. The work was therefore prepared with
+substantial generative AI assistance. A representative instruction was: “Implement and answer Coursework 2
+using the ﬁles in this project.”
+10

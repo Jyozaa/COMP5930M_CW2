@@ -1,0 +1,227 @@
+\clearpage
+\section{Exercise 2: Anisotropic diffusion and conjugate gradient}
+The problem is
+\begin{equation}
+ -\mu_x u_{xx}-\mu_y u_{yy}=f(x,y),\qquad (x,y)\in(0,1)^2,
+ \qquad u|_\Gamma=0,
+ \label{eq:diffusion}
+\end{equation}
+with $\mu_x,\mu_y>0$. Let $x_i=ih$ and $y_j=jh$ for the zero-based
+Python indices $i,j=0,\ldots,n-1$, where $h=1/(n-1)$.
+
+\parttitle{(a) Second-order finite-difference stencil}
+Collecting coefficients after substituting the two central differences gives
+\begin{equation}
+ \frac{-\mu_x u_{i-1,j}+2(\mu_x+\mu_y)u_{i,j}-\mu_xu_{i+1,j}
+       -\mu_yu_{i,j-1}-\mu_yu_{i,j+1}}{h^2}=f_{i,j}.
+ \label{eq:diffdiscrete}
+\end{equation}
+In a physical stencil with $x$ increasing to the right and $y$ upwards,
+\begin{equation}
+ \boxed{S=\frac1{h^2}
+ \begin{bmatrix}
+ 0&-\mu_y&0\\
+ -\mu_x&2(\mu_x+\mu_y)&-\mu_x\\
+ 0&-\mu_y&0
+ \end{bmatrix}.}
+ \label{eq:stencil}
+\end{equation}
+The positive centre arises from the leading minus signs in the PDE.
+The horizontal neighbours have coefficient $-\mu_x/h^2$; the vertical
+neighbours have coefficient $-\mu_y/h^2$. There are no diagonal neighbours.
+The spatial truncation error is $O(h^2)$ for sufficiently smooth $u$.
+
+\parttitle{(b) Sparse matrix assembly}
+Listing~\ref{lst:laplacian} adapts the actual Unit 20 notebook\,\cite{unit20}.
+It includes its helper \texttt{indexFD} and the required imports.
+The convention $k=in+j$ makes $i$ the $x$ index and $j$ the $y$ index.
+A move in $x$ changes $k$ by $n$; a move in $y$ changes it by one.
+This follows the notebook's indexing rather than the alternative ordering
+on slide 9. Assembly uses LIL format before conversion to CSC.
+% BEGIN GENERATED laplacianMatrix
+\begin{lstlisting}[caption={Anisotropic matrix and indexing helper, extracted from the source.},label={lst:laplacian}]
+import numpy as np
+
+import scipy as sp
+
+def indexFD(i, j, n):
+    return i*n + j
+
+def laplacianMatrix(mux, muy, n):
+    N = n**2
+    A = sp.sparse.lil_array((N, N), dtype=np.float64)
+    h = 1. / (n-1)
+    # Centre, x+, x-, y+, y-, as in Unit 20.
+    stencil = np.array([2*(mux+muy), -mux, -mux,
+                        -muy, -muy]) / h**2
+    for i in range(1, n-1):
+        for j in range(1, n-1):
+            localStencilIndices = [indexFD(i, j, n),
+                                   indexFD(i+1, j, n),
+                                   indexFD(i-1, j, n),
+                                   indexFD(i, j+1, n),
+                                   indexFD(i, j-1, n)]
+            currentRow = indexFD(i, j, n)
+            for m in range(5):
+                A[currentRow, localStencilIndices[m]] += stencil[m]
+    return A.tocsc()
+\end{lstlisting}
+% END GENERATED laplacianMatrix
+Boundary rows remain zero at this assembly stage, as in Unit 20.
+The prescribed zero boundary values are imposed separately in the solve.
+
+\clearpage
+\parttitle{(c) Heat source from the long-vector index}
+Inverting $k=in+j$ gives $i=\lfloor k/n\rfloor$ and $j=k\bmod n$.
+Hence $x=i/(n-1)$ and $y=j/(n-1)$.
+The complete function in Listing~\ref{lst:source} returns the indicator of
+$[0.1,0.3]\times[0.1,0.3]$, including its edges.
+% BEGIN GENERATED source_function
+\begin{lstlisting}[caption={Indicator source, extracted from the executable implementation.},label={lst:source}]
+def source_function(k, n):
+    i = k // n
+    j = k % n
+    x = i / (n-1)
+    y = j / (n-1)
+    if 0.1 <= x <= 0.3 and 0.1 <= y <= 0.3:
+        return 1.
+    return 0.
+\end{lstlisting}
+% END GENERATED source_function
+For $h=0.05$, the five coordinates in each direction are
+$0.10,0.15,0.20,0.25,0.30$. Thus exactly 25 grid points have source value one.
+Coordinates are calculated by division; for example $6/20=0.3$ retains the
+upper source edge in the comparison. In \texttt{laplaceF}, the assignment
+of the interior residual is made once after all source values have been
+set, matching Unit 20. This gives the same final residual as the repeated
+assignment inside the loop printed in the brief.
+
+\parttitle{(d) Unpreconditioned CG for $\mu_x=\mu_y=1$}
+The prescribed spacing $h=0.05$ gives $n=21$ and $N=441$ nodes.
+There are 361 interior unknowns; the remaining 80 values are fixed at zero.
+Let $I$ be the interior indices. Eliminating the boundary values gives
+\begin{equation}
+ A_{\mathrm{int}}\mathbf u_I=\mathbf b,\qquad
+ A_{\mathrm{int}}=A[I,I],\quad b_k=f(x_i,y_j),\ k\in I.
+ \label{eq:cgproblem}
+\end{equation}
+This matrix is symmetric. If $\mathbf v$ is extended by zero to the boundary,
+its quadratic form is
+\begin{equation}
+ \mathbf v^T A_{\mathrm{int}}\mathbf v=
+ \frac{\mu_x}{h^2}\sum_{\text{$x$ edges}}(v_{i+1,j}-v_{i,j})^2
+ +\frac{\mu_y}{h^2}\sum_{\text{$y$ edges}}(v_{i,j+1}-v_{i,j})^2>0
+ \label{eq:spd}
+\end{equation}
+for nonzero $\mathbf v$. Each grid edge is counted once. Zero differences
+on all edges together with zero boundary values would force $\mathbf v=0$.
+Thus the interior matrix meets the SPD assumption for CG\,\cite{unit27}.
+Elimination is an exact treatment of the boundary conditions.
+
+The supplied Unit 18 covers quadrature\,\cite{unit18}; it does not contain
+the solver named in the question. The implementation therefore uses the
+specified Unit 20 assembly with SciPy CG as permitted by the brief.
+The iteration callback follows Unit 29\,\cite{unit29}.
+The initial vector is zero and no preconditioner is passed.
+Following the absolute norm test used in Unit 26\,\cite{unit26}, the
+stopping condition is explicitly
+\begin{equation}
+ \|\mathbf r_\ell\|_2=\|\mathbf b-A_{\mathrm{int}}\mathbf u_I^{(\ell)}\|_2
+ \leq10^{-6}.
+ \label{eq:cgstop}
+\end{equation}
+This is implemented by \texttt{rtol=0.0, atol=1e-6}; it is not a squared
+residual or the default relative tolerance. The limit is 3610 updates.
+Counts exclude the zero initial guess, for which $\|\mathbf b\|_2=5$.
+
+CG converges in \textbf{\val{Cisoiterations} updates}, with
+\texttt{info=0}. The final residual is \sci{Cisofinal_residual}; the preceding
+residual is \sci{Cisopenultimate_residual}, above the tolerance.
+The maximum nodal temperature is $\six{Cisomax_u}$ at $(0.25,0.25)$.
+Figure~\ref{fig:iso} on the following page shows the solution surface.
+
+\clearpage
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=.64\linewidth]{figures/diffusion_isotropic.pdf}
+ \caption{Diffusion solution for $\mu_x=\mu_y=1$ with $h=0.05$,
+ zero boundary data and source equal to one on $[0.1,0.3]^2$.
+ Unpreconditioned CG uses the absolute tolerance $10^{-6}$.
+ The vertical range and colour scale are shared with Figure~\ref{fig:aniso}.}
+ \label{fig:iso}
+\end{figure}
+
+\parttitle{(e) Changing the horizontal conductivity}
+The instruction to repeat part (e) is interpreted as referring to the
+experiment in part (d). Each new run retains $h=0.05$ and $\mu_y=1$.
+The initial guess remains zero, with the same absolute tolerance $10^{-6}$.
+Table~\ref{tab:cg} gives the requested iteration counts.
+All three runs return \texttt{info=0}.
+\begin{table}[H]
+ \centering
+ \caption{Unpreconditioned CG results. All residuals are Euclidean norms.
+ The penultimate residual exceeds $10^{-6}$ in each case.}
+ \label{tab:cg}
+ \begin{tabular}{rrrrr}
+ \toprule
+ $\mu_x$ & Updates & Penultimate residual & Final residual & $\max u_{i,j}$\\
+ \midrule
+ $1$ & \val{Cisoiterations} & \sci{Cisopenultimate_residual} & \sci{Cisofinal_residual} & \six{Cisomax_u}\\
+ $0.1$ & \val{Caniso01iterations} & \sci{Caniso01penultimate_residual} & \sci{Caniso01final_residual} & \six{Caniso01max_u}\\
+ $0.01$ & \val{Caniso001iterations} & \sci{Caniso001penultimate_residual} & \sci{Caniso001final_residual} & \six{Caniso001max_u}\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+Figure~\ref{fig:aniso} on the following page shows both requested anisotropic surfaces.
+Lowering $\mu_x$ weakens heat diffusion in the $x$ direction. The temperature
+becomes more confined to the source's horizontal range, while spreading
+farther in the $y$ direction. The peak increases from $0.011971$ in the
+isotropic experiment to $0.027521$ and then $0.034543$.
+Both anisotropic peaks occur at the grid point $(0.20,0.25)$.
+The plotting mesh uses \texttt{indexing='ij'} so that the anisotropy is not
+transposed when the long vector is reshaped.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=\linewidth]{figures/diffusion_anisotropic.pdf}
+ \caption{Diffusion surfaces for $\mu_x=0.1$ (left) and $\mu_x=0.01$ (right),
+ with $\mu_y=1$. Both use $h=0.05$ and zero boundary values.
+ CG is unpreconditioned with absolute residual tolerance $10^{-6}$.
+ Shared vertical and colour scales allow direct comparison.}
+ \label{fig:aniso}
+\end{figure}
+
+\parttitle{(e) Interpreting the CG iteration counts}
+Figure~\ref{fig:cg} below shows the complete residual histories.
+The update count increases from 54 to 77 and then 84 as $\mu_x$ decreases.
+This is numerical evidence for this source and mesh.
+It does not establish a universal monotonic relation between anisotropy
+and CG iterations.
+\begin{figure}[H]
+ \centering
+ \includegraphics[width=.85\linewidth]{figures/cg_residuals.pdf}
+ \caption{True residual norms recomputed at every CG callback for
+ $\mu_x\in\{1,0.1,0.01\}$, with $\mu_y=1$ and $h=0.05$.
+ Each run starts from zero. The dotted line is $10^{-6}$.}
+ \label{fig:cg}
+\end{figure}
+In fact, these square-grid matrices all have the same spectral condition
+number. Substituting the discrete sine modes into the stencil gives
+\begin{equation}
+ \lambda_{pq}=\frac4{h^2}\left[
+ \mu_x\sin^2\left(\frac{p\pi}{2(n-1)}\right)
+ +\mu_y\sin^2\left(\frac{q\pi}{2(n-1)}\right)\right],
+ \qquad p,q=1,\ldots,n-2.
+ \label{eq:eigenvalues}
+\end{equation}
+The smallest eigenvalue has $p=q=1$; the largest has $p=q=n-2$.
+For $n=21$ this gives
+\begin{equation}
+ \kappa_2(A_{\mathrm{int}})=\cot^2(\pi/40)\approx161.4476,
+ \label{eq:condition}
+\end{equation}
+independent of the positive conductivities. The internal eigenvalue
+distribution changes, as does the weighting of the source in the
+eigenvectors. The condition number alone therefore does not explain the
+different iteration counts. Unit 27 relates CG convergence to the spectrum,
+not just to the number of nonzero matrix entries\,\cite{unit27}.

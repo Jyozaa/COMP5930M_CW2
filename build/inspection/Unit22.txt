@@ -1,0 +1,557 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+1 / 18
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Today
+Motivation
+Direct solvers
+Sparse linear systems
+Reordering the linear system
+2 / 18
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Motivation
+The Newton algorithm
+▶A (large) linear system of equations Ax = b must
+be solved at each Newton iteration
+▶For n equations the classical algorithms
+(Gaussian elimination etc.) have O(n3) expense
+3 / 18
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+Direct solvers
+▶We define a direct solution algorithm as one which
+produces a solution in a fixed number of operations
+at fixed expense for a given problem size
+▶Typical direct solvers operate on the matrix A and the
+right-hand side b and apply algebraic operations
+to reduce the problem (matrix decompositions)
+▶Our goal is introduce direct methods to sparse systems that
+achieve a computational cost that is less than O(n3)
+4 / 18
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+Standard algorithms
+▶Gaussian elimination
+▶Often the first method covered in linear algebra
+▶Forward elimination of A into upper triangular form,
+followed by back substitution
+▶Special case: Thomas algorithm for tridiagonal systems
+▶LU factorisation
+▶Considered a more practical approach
+▶Factorisation into upper/lower triangular blocks,
+followed by upper and lower triangular solves
+▶They are fundamentally the same algorithm
+with a different sequence of operations
+5 / 18
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+Standard algorithms
+▶Gaussian elimination
+▶Often the first method covered in linear algebra
+▶Forward elimination of A into upper triangular form,
+followed by back substitution
+▶Special case: Thomas algorithm for tridiagonal systems
+▶LU factorisation
+▶Considered a more practical approach
+▶Factorisation into upper/lower triangular blocks,
+followed by upper and lower triangular solves
+▶They are fundamentally the same algorithm
+with a different sequence of operations
+▶Popular implementation: LAPACK
+5 / 18
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+Standard algorithms
+▶Gaussian elimination
+▶Often the first method covered in linear algebra
+▶Forward elimination of A into upper triangular form,
+followed by back substitution
+▶Special case: Thomas algorithm for tridiagonal systems
+▶LU factorisation
+▶Considered a more practical approach
+▶Factorisation into upper/lower triangular blocks,
+followed by upper and lower triangular solves
+▶They are fundamentally the same algorithm
+with a different sequence of operations
+▶Popular implementation: LAPACK
+5 / 18
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+LU factorisation
+For any square matrix A ∈Rn×n, we look for a decomposition:
+A = LU,
+where L is lower triangular and U is upper triangular n × n matrix.
+Implementation: Doolittle algorithm
+6 / 18
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+LU factorisation
+If such a decomposition can be found, we proceed in two steps:
+1. Solve Lz = b to find z;
+2. Solve Ux = z to find x.
+These sub-problems are solved efficiently with O(n2) cost using
+forward/backward subsitution (O(n) in Thomas algorithm)
+However: Cost of LU factorisation is O(n3) for dense matrices.
+7 / 18
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Direct solvers
+LU factorisation
+If such a decomposition can be found, we proceed in two steps:
+1. Solve Lz = b to find z;
+2. Solve Ux = z to find x.
+These sub-problems are solved efficiently with O(n2) cost using
+forward/backward subsitution (O(n) in Thomas algorithm)
+However: Cost of LU factorisation is O(n3) for dense matrices.
+7 / 18
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Sparse linear systems
+Sparse matrix problems
+▶Assumption: The matrix A is sparse
+▶Both Gauss elimination and LU factorisation algorithms
+have been extended to sparse matrices
+▶Large-scale, widely-used implementations for both
+▶Gauss elimination: UMFPACK
+▶LU factorisation: SuperLU
+▶Multifrontal parallel LU factorisation: MUMPS
+▶Many other variants
+8 / 18
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Sparse linear systems
+Improving the basic algorithms
+▶To improve from O(n3), need to exploit sparsity of A
+▶Column-based sparse algorithm: storage
+▶Reordering
+▶Fill-reduction: efficiency
+▶Pivoting: numerical accuracy
+9 / 18
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+Why reorder the unknowns of the problem?
+▶Efficiency
+▶The sparse structure of a factorised matrix
+is determined by the sparse structure of the
+matrix itself
+▶We can reorder the matrix to minimise
+the size of the factorised matrix
+▶Accuracy
+▶The diagonal entries (or pivots) in the
+factorisation algorithms are critical to the accuracy
+▶Round-off error is minimised if the pivot magnitude
+is controlled through reordering
+10 / 18
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+An example with round-off problems
+Given some small ϵ, solve Ax = b to find x
+ ϵ
+1
+1
+1
+  x1
+x2
+
+=
+ 1 + ϵ
+2
+
+Standard Gaussian elimination
+ ϵ
+1
+0
+1 −1
+ϵ
+  x1
+x2
+
+=
+
+1 + ϵ
+2 −1+ϵ
+ϵ
+
+Back-substitution
+x2 = 2 −1+ϵ
+ϵ
+1 −1
+ϵ
+,
+x1 = 1 + ϵ −x2
+ϵ
+11 / 18
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+Round-off errors without reordering
+As ϵ →0, we observe catastrophic round-off errors:
+ϵ
+x2
+x1
+10−7
+1
+1.000000000583867
+10−8
+1
+0.999999993922529
+10−9
+1
+0.999999860695766
+...
+...
+...
+10−14
+1
+0.999200722162641
+10−15
+1
+0.888178419700125
+10−16
+1
+2.220446049250313
+12 / 18
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+Reorder the equations
+ie. reorder the rows before elimination (row pivoting)
+ 1
+1
+ϵ
+1
+  x1
+x2
+
+=
+
+2
+1 + ϵ
+
+Standard elimination
+ 1
+1
+0
+1 −ϵ
+  x1
+x2
+
+=
+
+2
+1 −ϵ
+
+Back-substitution
+x2 = 1 −ϵ
+1 −ϵ = 1,
+x1 = 1
+13 / 18
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+An example with fill-in problems
+Solve Ax = b to find x
+
+
+
+
+1
+1
+1
+1
+1
+2
+1
+4
+1
+3
+
+
+
+
+
+
+
+
+x1
+x2
+x3
+x4
+
+
+
+=
+
+
+
+
+1
+2
+3
+4
+
+
+
+
+This kind of matrix is called an arrow matrix (very sparse).
+14 / 18
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+Standard algorithm
+LU factorisation:
+A = LU =
+
+
+
+
+1
+1
+1
+1
+−1
+1
+1
+−1
+−1
+1
+
+
+
+
+
+
+
+
+1
+1
+1
+1
+1
+−1
+−1
+2
+−2
+−1
+
+
+
+
+Solution: x = (25, −11.5, −5.5, −7)T
+LU factors of an arrow matrix are dense if no reordering is applied
+15 / 18
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+(1) Reorder the equations
+ie. reorder the rows
+Equations 1,2,3,4 →Equations 4,3,2,1
+
+
+
+
+1
+3
+1
+4
+1
+2
+1
+1
+1
+1
+
+
+
+
+
+
+
+
+x1
+x2
+x3
+x4
+
+
+
+=
+
+
+
+
+4
+3
+2
+1
+
+
+
+
+16 / 18
+
+
+PAGE 20
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+(2) Reorder the variables
+ie. reorder the columns
+Variables x1,x2,x3,x4 →variables x4,x3,x2,x1
+
+
+
+
+3
+1
+4
+1
+2
+1
+1
+1
+1
+1
+
+
+
+
+
+
+
+
+x4
+x3
+x2
+x1
+
+
+
+=
+
+
+
+
+4
+3
+2
+1
+
+
+
+
+17 / 18
+
+
+PAGE 21
+COMP5930M Scientific Computation
+Unit 22: Direct solvers for linear systems
+Reordering the linear system
+Solve the reordered system
+Standard LU factorisation:
+LU =
+
+
+
+
+1
+1
+1
+1
+3
+1
+4
+1
+2
+1
+
+
+
+
+
+
+
+
+3
+1
+4
+1
+2
+1
+−1
+12
+
+
+
+
+Solution: (x4, x3, x2, x1)T = (−7, −5.5, −11.5, 25)T
+LU factors of reordered arrow matrix have sparsity pattern of A
+18 / 18

@@ -1,0 +1,114 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+1 / 6
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+Today
+Unit 26: Iterative solvers for linear systems in Python
+Iterative solvers: Jacobi and Gauss-Seidel
+2 / 6
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+Iterative solvers: Jacobi and Gauss-Seidel
+Iterative methods by splitting the matrix
+General iterative method based on splitting: Ax = (D + E)x = b
+Dxk+1
+=
+b −Exk
+xk+1
+=
+D−1b −D−1Exk
+xk+1
+=
+z + Bxk
+where z = D−1b and B = −D−1E is called the iteration matrix.
+3 / 6
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+Iterative solvers: Jacobi and Gauss-Seidel
+Jacobi iteration
+def jacobi(A, b, tol, maxiter):
+# Extract the splitting A = D + E
+d = A.diagonal()
+D = sp.sparse.spdiags(d, 0, A.shape[0], A.shape[1])
+D = D.tocsr()
+E = A - D
+x = sp.sparse.csc_array( (A.shape[1],1), dtype=np.float64)
+# Perform Jacobi iteration
+r = sp.sparse.linalg.norm(b - A @ x)
+k = 0
+4 / 6
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+Iterative solvers: Jacobi and Gauss-Seidel
+Jacobi iteration
+while (r > tol and k < maxiter):
+k += 1
+# Iteration with the equation D x{k+1} = b - E x_k
+x = np.atleast_2d(sp.sparse.linalg.spsolve(D, b - E @ x))
+x = x.T
+# Update the residual norm
+r = np.linalg.norm(b - A @ x)
+print(’{0:2.0f}
+{1:2.2e}’.format(k, r))
+if (k == maxiter):
+print(’Convergence failed’)
+5 / 6
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 26: Iterative solvers for linear systems in Python
+Iterative solvers: Jacobi and Gauss-Seidel
+Example: Comparison of basic iterative methods
+The matrix
+A =
+
+
+14
+0
+5
+2
+1
+0
+8
+−3
+1
+−2
+5
+−3
+12
+2
+5
+2
+1
+2
+6
+1
+1
+−2
+5
+1
+8
+
+
+is symmetric, positive definite but not strictly diagonally dominant.
+Jacobi: ρ(B) ≈0.916 method converges in 55 iterations
+Gauss-Seidel: ρ(B) ≈0.262 method converges in 12 iterations
+6 / 6

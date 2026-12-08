@@ -1,0 +1,313 @@
+
+PAGE 1
+School of Computer Science: Assessment Brief
+Module title
+Scientiﬁc Computation
+Assignment
+type
+and description
+Coursework assignment
+Page
+limit
+and
+guidance
+Your submission should consist of one PDF ﬁle with no
+more than 10 pages
+Weighting
+20% of total mark
+Learning outcomes
+assessed
+LO3, LO4, LO5
+1
+
+
+PAGE 2
+1. Assignment guidance
+Provide answers to the two exercises below. Answer both exercises.
+3. Assessment tasks
+Exercise 1: The Burgers’ equation models the propagation of a pres-
+sure wave in shock tube. It is a nonlinear partial-di!erential equation
+in one spatial dimension to ﬁnd u(x, t) s.t.
+ωu
+ωt + uωu
+ωx = ε ω2u
+ωx2,
+(1)
+where the boundary conditions u(a, t) = ua and u(b, t) = ub for all t,
+and the initial condition u(x, 0) = u0(x) need to be prescribed in order
+to obtain a well-posed problem. Here ε is the kinematic viscosity of
+the ﬂuid. For ε = 0 we have the inviscid Burgers’ equation, and for
+ε > 0 we have the viscous Burgers’ equation.
+Applying the central di!erence formula to the second order derivative
+in space, the upwind di!erence formula
+U k
+i
+!U k
+i →U k
+i→1
+h
+"
+to the ﬁrst order derivative in space, and discretising (1) in time using
+implicit Euler’s method leads to the discrete formulation:
+Fi(U) = U k
+i →U k→1
+i
+”t
++ U k
+i
+!U k
+i →U k
+i→1
+h
+"
+→ε
+!U k
+i+1 →2U k
+i + U k
+i→1
+h2
+"
+= 0
+(2)
+for i = 2, 3, . . . , m →1 where the interval has been discretised with m
+uniformly distributed nodes and a spatial grid size h.
+(a) Implement the function F as a python subroutine fun burgers.py
+following the example from Unit 14:
+2
+
+
+PAGE 3
+def fun_burgers( uk, ukp, dt, h, nu, ua, ub )
+where uk is the vector Uk of size m, ukp is the previous time-step
+solution vector Uk→1, dt is the time-step ”t, h is the spatial grid
+size parameter h, and nu is the kinematic viscosity ε. Include the
+enforcement of the boundary conditions u(0, t) = ua and u(1, t) =
+ub in the implementation. [6 marks]
+(b) Derive the analytical formulas for the nonzero elements on row i
+of the Jacobian matrix for (2): [4 marks]
+ωFi
+ωUi→1
+,
+ωFi
+ωUi
+,
+ωFi
+ωUi+1
+.
+(c) Solve problem (2) numerically using fun burgers.py and the PDE
+solver template from Unit 14. Use the viscosity value ε = 0.01,
+the time-step ”t = 0.01, m = 100 grid points, and a ﬁnal time of
+T = 1. The initial solution u(x, 0) should be the unit step func-
+tion located at x = 0.1 (see Fig. 1) and the boundary conditions
+u(0, t) = 1 and u(1, t) = 0.
+Plot the solution u(x, T) at the ﬁnal time step T = 1 and include it
+in your report. Also report the total number of Newton iterations
+required for the numerical solution (sum of Newton iterations over
+all time steps). [2 marks]
+(d) The solution of Burgers’ equation (1) can be shown to be a wave-
+front that travels from left to right at a wave-speed c. What is
+the average value of the numerical wave-speed cnum for ε = 0.01,
+”t = 0.01, and h = 0.01? [1 mark]
+Hint: The position p(t) of the numerical wavefront at time t can
+be estimated as p(t) =
+1
+m
+#m
+i=1 ui(t). Use the positions p(0) and
+p(1) to estimate the average wave-speed cnum of the solution.
+(e) Replace the discretisation of the nonlinear convection term with
+the downwind di!erence formula
+U k
+i
+!U k
+i+1 →U k
+i
+h
+"
+(3)
+and solve the problem with same parameters as in (c) (m = 100,
+dt = 0.01, ε = 0.01). Plot the solution u(x, T) at the ﬁnal time
+3
+
+
+PAGE 4
+Figure 1: Initial condition u0(x) for the Burgers’ equation (1)
+step T = 1 and include it in your report. Also report the total
+number of Newton iterations required for the numerical solution
+(sum of Newton iterations over all time steps). What is the aver-
+age wave-speed cnum of the solution in this case?
+Now set ε = 0.001 and solve the problem again using the down-
+wind di!erence formula. Does the numerical solution converge?
+Then solve the problem with ε = 0.001 using the original upwind
+di!erence formula and compare the results. What is the average
+wave-speed cnum of the solution in this case? [7 marks]
+4
+
+
+PAGE 5
+Exercise 2: We want to solve numerically the anisotropic di!usion
+equation to ﬁnd u(x, y) s.t.
+→
+!
+µx
+ω2u
+ωx2 + µy
+ω2u
+ωy2
+"
+= f(x, y),
+(x, y) ↑(0, 1) ↓(0, 1),
+(4)
+and the boundary condition u = 0 on # (the boundary of the unit
+square), where u is a scalar function that models the temperature of a
+heat-conducting object modelled here as a unit square and f(x, y) is a
+function modelling a heat source. The heat conductivity coe$cients,
+µx > 0 and µy > 0, can have di!erent magnitudes (anisotropy).
+(a) Discretising the problem (4) using the second-order ﬁnite di!er-
+ence formulas
+ω2u
+ωx2 ↔ui→1,j →2ui,j + ui+1,j
+h2
+,
+ω2u
+ωy2 ↔ui,j→1 →2ui,j + ui,j+1
+h2
+.
+leads to the discretised form
+→µx
+!ui→1,j →2ui,j + ui+1,j
+h2
+"
+→µy
+!ui,j→1 →2ui,j + ui,j+1
+h2
+"
+= fi,j.
+Write the second-order ﬁnite di!erence stencil:
+S =
+
+
+s11
+s12
+s13
+s21
+s22
+s23
+s31
+s32
+s33
+
+
+corresponding to this ﬁnite di!erence scheme. [6 marks]
+(b) Modify laplacianMatrix from Unit 20 to include the anisotropic
+di!usion coe$cients µx and µy by implementing the stencil from
+(a). Include the source code for the modiﬁed version of the func-
+tion laplacianMatrix( mux, muy, n ) in your answer. [5 marks]
+(c) Since the r.h.s function f(x, y) depends on the spatial coordinates,
+we will need to modify the method that constructs the discrete
+Laplacian system of equations as follows:
+5
+
+
+PAGE 6
+def laplaceF( u, A, n ):
+N = n**2
+f = sp.sparse.lil_array((N, 1), dtype=np.float64)
+# Find the internal nodes and the boundary nodes
+intNodes, extNodes
+= boundaryConditions(n)
+# Evaluate the nonlinear Laplacian equation
+Au = A[intNodes,:] @ u
+Fu = sp.sparse.lil_array((N, 1), dtype=np.float64)
+# Evaluate the nonlinear function F(x,y)
+for k in intNodes:
+Fu[k,0] = source_function(k,n)
+f[intNodes] = Au - Fu[intNodes]
+# Set value of U at boundary nodes
+f[extNodes] = u[extNodes]
+return f.tocsc()
+Implement the function source function(k,n) that takes in the
+index k into the long vector and returns the evaluation of the
+indicator function:
+f(x, y) :=
+*
+1,
+if x ↗0.1 and x ↘0.3 and y ↗0.1 and y ↘0.3
+0,
+otherwise
+.
+(5)
+This corresponds to a heat source located in the sub-region of the
+computational domain shown in Fig. 2. Include the source code
+in your answer. [3 marks]
+Hint: You will need to compute the coordinates (x, y) from the
+index k and the number of grid points in one direction n.
+6
+
+
+PAGE 7
+Figure 2: Computational domain for problem (4) and the sub-region where
+the heat source is located (in red).
+(d) Modify the solver from Unit 18 to numerically solve the di!u-
+sion problem (4) for the right-hand side (5) using the conjugate
+gradient (CG) method (without preconditioning). You can use
+scipy.sparse.linalg.cg.
+Solve problem (4) using CG with the grid size h = 0.05, the dif-
+fusion coe$cients µx = 1 and µy = 1, and the stopping tolerance
+of tol = 10→6. Plot the solution surface and include the plot in
+your answer. How many CG iterations does it for convergence to
+tol = 10→6 in this case? [2 marks]
+(e) Repeat the experiment from (e) with di!erent values of the dif-
+fusion coe$cients.
+Solve the problem (4) with µx = 0.1 and
+µx = 0.01, while keeping the other value at µy = 1. Solve the
+problem using conjugate gradient without a preconditioner. Plot
+the solution surfaces for both cases and include thes plot in your
+answer. How many CG iterations does it take for convergence to
+tol = 10→6 in each case? [4 marks]
+7
+
+
+PAGE 8
+5. Assessment criteria and marking process
+Assessment marks and feedback will be available on Minerva within
+three weeks of the submission deadline. Late submissions are allowed
+within 14 days of the original deadline providing that a request for
+an extension is submitted before the deadline. Standard late penalties
+apply for submissions without approved extensions.
+6. Presentation and referencing
+When writing mathematical formulas, use similar notation and sym-
+bols as during the lectures and tutorials. Hand-written sections for
+mathematical notation are acceptable but need to be clearly readable.
+You may assume theorems and other results that have been presented
+during lectures and tutorials as known. Any other theorems need to be
+cited using standard citation practice.
+The quality of written English will be assessed in this work.
+As a
+minimum, you must ensure:
+• Paragraphs are used
+• There are links between and within paragraphs although these
+may be ine!ective at times
+• There are (at least) attempts at referencing
+• Word choice and grammar do not seriously undermine the mean-
+ing and comprehensibility of the argument
+• Word choice and grammar are generally appropriate to an aca-
+demic text
+These are pass/ fail criteria. So irrespective of marks awarded else-
+where, if you do not meet these criteria you will fail overall.
+8
+
+
+PAGE 9
+7. Submission requirements
+This is an individual piece of work. Submit your answers through Tur-
+nitin as one PDF document (generated either in Word or with LaTeX).
+You may use hand-written and scanned pages for mathematical formu-
+las, but these need to be clearly legible and the document must contain
+at least some typeset text or Turnitin will reject it. All submissions
+will be checked for academic integrity.
+9. Assessment/marking criteria grid
+Total number of marks is 40, divided as follows:
+Exercise 1 (One-dimensional Burgers equation): 20 marks
+Exercise 2 (Anisotropic di!usion and conjugate gradient): 20 marks
+9

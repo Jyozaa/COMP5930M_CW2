@@ -1,0 +1,376 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+1 / 22
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Today
+Unit 27: The Conjugate Gradient Method
+Outline
+Gradient descent
+Conjugate directions
+Conjugate gradient method
+Summary
+2 / 22
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Reference
+An Introduction to the Conjugate Gradient Method,
+Without the Agonizing Pain
+Jonathan Shewchuk
+http://www.cs.cmu.edu/∼jrs/jrspapers.html#cg
+▶A well-written, intuitive description
+▶This lecture (mostly) follows this paper
+3 / 22
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+Outline
+We can develop the algorithm as a series of enhancements,
+starting from a form of the Gradient Descent algorithm.
+▶The Gradient-Descent Algorithm
+▶The Conjugate Directions Algorithm
+▶The Conjugate Gradient Method
+4 / 22
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+1. The problem
+We want to compute the n-dimensional vector x satisfying Ax = b,
+where A is a large, sparse matrix
+We will assume A is symmetric and positive-definite (SPD)
+▶SPD means that for any vector p̸ = 0,
+scalar s = pTAp > 0
+Recall we can also define a set of n eigenvalues λi
+and eigenvectors ei for symmetric A
+▶For SPD matrices λi > 0 for all i
+5 / 22
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+The quadratic form
+Consider a related problem:
+▶Find x that minimises the scalar function f (x)
+f (x) = 1
+2xTAx −bTx + c
+with some scalar constant c
+▶At a minimum of f we have the necessary condition
+∂f
+∂x = Ax −b = 0
+hence the minimum point x also solves Ax = b
+6 / 22
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+Minimising f (x)
+▶Conjugate Gradient (CG) and related algorithms
+were designed as minimisation algorithms
+▶SPD matrices guarantee the function f (x) is strictly convex
+and hence that the point where the gradient is zero
+is a minimum
+7 / 22
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+Eigenvalues/vectors
+▶They are the primary analysis tool for these algorithms
+but we do not need to compute them (general
+eigendecomposition would require O(N3))
+▶The shape of the space we search is related to
+the eigenvalues and eigenvectors: Aui = λiui
+▶For each pair λi, ui the search space is stretched
+▶by a factor 1/λi
+▶in the direction ui
+8 / 22
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+History
+▶CG was designed in the 1960s as a direct solution algorithm
+▶Formally it will terminate in n steps at the exact solution
+▶It was discarded as inefficient compared to standard direct
+algorithms
+▶In the 1970s it was reinvented as an iterative algorithm
+▶Due to the search process it will often be close to a solution in
+less than n steps
+9 / 22
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Outline
+The residual
+▶Recall we defined the residual ri
+for a given approximate solution xi
+ri = b −Axi
+▶ri defines a local search direction of steepest-descent.
+Why?
+∂f
+∂x(xi) = Axi −b = −ri
+10 / 22
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Gradient descent
+2. The Gradient-Descent Algorithm
+Define an update
+xi+1 = xi + αiri
+for some scalar step length αi
+▶We should compute the optimal distance αi
+for that search direction
+▶This is the line-search problem,
+(considered previously for nonlinear systems)
+▶We can exactly derive (see Ref p6)
+αi =
+rT
+i ri
+rT
+i Ari
+11 / 22
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Gradient descent
+Orthogonality
+▶If we minimise the gradient in one direction, ri,
+the next step of steepest-descent must be orthogonal
+▶This is equivalent to observing that
+rT
+i ri+1 = 0
+▶A series of steps defines a series of searches
+in consecutively orthogonal directions
+▶We cannot guarantee that all directions ri will be orthogonal
+to all other search directions rj ⊥ri for all i̸ = j.
+12 / 22
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate directions
+3. Conjugate Directions Algorithm
+Define an update
+xi+1 = xi + αidi
+for some scalar step length αi
+▶An improved search algorithm that guarantees the set of
+search directions, di, are mutually orthogonal, for any i̸ = j
+dT
+i dj = 0
+▶For example, in Cartesian space try di = {ex, ey, ez, ...}
+(called cyclic coordinate search)
+▶Any point in space can be located by successively
+searching each coordinate direction
+13 / 22
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate directions
+In practice?
+To have orthogonal search directions di we must require that at
+each step the error has to be orthogonal to the search direction,
+dT
+i ei+1.
+▶We can derive the optimal step size αi as
+αi = −dT
+i ei
+dT
+i di
+for any orthogonal set di
+▶This requires the error ei = x −xi and is not computable
+14 / 22
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate directions
+A-orthogonality
+▶Note: when A is symmetric positive-definite, we can define
+the A-norm of a vector using the quadratic form
+∥x∥A :=
+√
+xTAx.
+▶A-orthogonality of directions di is defined by
+dT
+i Adj = 0
+for any i̸ = j
+▶For this set we can derive a computable form
+αi = dT
+i Aei
+dT
+i Adi
+=
+dT
+i ri
+dT
+i Adi
+▶Note, that choosing di = ri would produce
+a modified gradient-descent algorithm
+15 / 22
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate directions
+Computing di
+At step i, we use the residual ri as a search direction, but enforce
+A-orthogonality by subtracting the previous search directions :
+di = ri +
+i−1
+X
+k=0
+βikdk = ri −
+i−1
+X
+k=0
+projdk(ri)
+where projdk(ri) is the projection of ri to the direction dk given by
+βik = −rT
+i Adk
+dT
+k Adk
+▶Although appearing complex we are simply subtracting out
+components not A-orthogonal to a previous search direction
+16 / 22
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate directions
+Note
+▶This algorithm is generally called Gram-Schmidt
+▶In general it has O(n2) expense, as the work increases with i
+▶The set of search directions at each step i is called
+a Krylov subspace for A
+17 / 22
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate gradient method
+4. The Conjugate Gradient Method
+▶The choice of basing the search direction di on the residual ri
+allows a significant amount of algebraic simplification
+▶We can show
+▶The residual ri is A-orthogonal to
+every previous search direction dj
+▶βik = 0 unless i = k + 1
+▶The expense of CG is then O(nz)
+18 / 22
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate gradient method
+The CG algorithm
+▶d0 = r0 = b −Ax0
+▶i = 0, 1, 2, ...
+▶α =
+rT
+i ri
+dT
+i Adi
+▶xi+1 = xi + αdi
+▶ri+1 = ri −αAdi
+▶β =
+rT
+i+1ri+1
+rT
+i ri
+▶di+1 = ri+1 + βdi
+Note: Only one matrix-multiply required per iteration
+19 / 22
+
+
+PAGE 20
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Conjugate gradient method
+Efficiency
+▶For efficiency we require the approximate solution
+in a minimum number of iterations
+▶we can relate the convergence to the distribution
+of eigenvalues of the matrix
+▶the specific relationship depends on the iterative scheme
+▶The reference paper is more comprehensive
+and outlines the mathematical derivations
+▶The CG algorithm is often described more formally
+without physical insight
+20 / 22
+
+
+PAGE 21
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Summary
+Improving the Conjugate Gradient algorithm
+▶General convergence result for CG:
+∥ek∥A ≤2
+ p
+κ(A) −1
+p
+κ(A) + 1
+!k
+∥e0∥A.
+▶We can improve the convergence,
+ie. reduce the number of iterations required,
+through preconditioning
+▶We solve M−1Ax = M−1b
+▶The matrix M−1A has an improved eigenvalue distribution
+▶This implies a reduced Condition Number κ
+21 / 22
+
+
+PAGE 22
+COMP5930M Scientific Computation
+Unit 27: The Conjugate Gradient Method
+Summary
+Summary
+▶Conjugate gradient (CG) method efficient iterative solver
+for symmetric, positive-definite matrices
+▶Method based on construction of search directions di
+that are A-orthogonal (belong in Krylov subspace),
+followed by descent method with exact line-search
+▶For non-symmetric problems we have other Krylov-methods:
+▶Generalised minimal residual -method (GMRES)
+▶Biconjugate gradient stabilised -method (BiCGSTAB)
+▶Number of iterations depends on condition number κ(A)
+22 / 22

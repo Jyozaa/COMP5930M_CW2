@@ -1,0 +1,106 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+1 / 7
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Solving systems
+Problems with Newton for systems of equations
+Basic Newton implementation has many problems:
+▶Dependence on initial guess x0 (divergence common)
+▶Step size |δ| may be too large, especially if
+
+
+
+
+∂F
+∂x (xk)
+
+
+
+
+ ≈0
+(when Jacobian matrix is nearly singular)
+▶Unpredictable convergence when multiple solutions exist
+2 / 7
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Examples
+Example: Problem 2 (from last time)
+−2x2 + 3xy + 4 sin(y)
+=
+6
+3x2 −2xy2 + 3 cos(x)
+=
+−4
+3 / 7
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Examples
+Solutions at (0.58, 2.55) and (2.59, 2.04), but flat ”valley” causes
+problems with Newton iterations (small derivative).
+4 / 7
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Examples
+Line-search method: Armijo update
+lamb = 1
+Fc = copy.copy(F)
+m = 1
+while (norm(Fc,2) >= norm(F,2) and m < maxm):
+xc = x + lamb * delta
+Fc = eval(fnon)(xc,*fnonargs)
+print(’ 0:2.2f 1:2.2e’.format(lamb, norm(Fc,2)))
+lamb = lamb / 2
+m += 1
+F = Fc
+x = xc
+5 / 7
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Examples
+Gradient descent method
+▶Descent direction computer as d = −2JT(xk)F(xk)
+▶Line-search also included, we set the initial stepsize to
+λ = 0.01 to reduce the number of line-search iterations.
+▶Convergence quite a bit slower than Newton...
+6 / 7
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 11: Line search and gradient descent in Python
+Examples
+Gradient descent method
+while (norm(F,2) > tol and k <= maxk):
+# Evaluate Jacobian matrix
+J = eval(jac)(x,2,fnon,F,*fnonargs)
+delta = -2 * np.matmul(np.transpose(J), F)
+lamb = 0.01 # Initial step-size
+Fc = copy.copy(F)
+m = 1
+while (norm(Fc,2) >= norm(F,2) and m < maxm):
+xc = x + lamb * delta
+Fc = eval(fnon)(xc,*fnonargs)
+print(’ 0:2.2f 1:2.2e’.format(lamb, norm(Fc,2)))
+lamb = lamb / 2
+m += 1
+7 / 7

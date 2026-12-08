@@ -1,0 +1,30 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=20mm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,float,xcolor,listings}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[colorlinks=true,linkcolor=black,urlcolor=blue,citecolor=black]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\textfloatsep}{10pt}
+\setlength{\intextsep}{8pt}
+\lstset{language=Python,basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{blue!55!black},commentstyle=\color{black!55},
+    stringstyle=\color{black!75},showstringspaces=false,columns=fullflexible,
+    keepspaces=true,breaklines=true,frame=single,rulecolor=\color{black!25},
+    captionpos=t,aboveskip=7pt,belowskip=7pt,xleftmargin=3pt,xrightmargin=3pt}
+\newcommand{\val}[1]{\csname #1\endcsname}
+\newcommand{\six}[1]{\val{#1six}}
+\newcommand{\sci}[1]{\ensuremath{\val{#1sci}}}
+\newcommand{\parttitle}[1]{\subsection*{#1}}
+\input{sections/numbers}
+\begin{document}
+\begin{center}
+{\large\bfseries COMP5930M Scientific Computation}\\[2pt]
+Coursework 2\\[3pt]
+\textbf{Joemugen Hoga Kirana (201737595)}
+\end{center}
+\input{sections/exercise1}
+\input{sections/exercise2}
+\input{sections/checks_sources}
+\end{document}

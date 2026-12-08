@@ -1,0 +1,304 @@
+CELL 0 markdown
+COMP5930M Scientific Computation - Worksheet 8  \\
+Sparse matrix factorisations
+
+CELL 1 code
+!apt-get install libsuitesparse-dev
+!pip install scikit-sparse
+
+OUTPUT
+Reading package lists... Done
+Building dependency tree... Done
+Reading state information... Done
+The following additional packages will be installed:
+  libamd2 libbtf1 libcamd2 libccolamd2 libcholmod3 libcolamd2 libcxsparse3 libgraphblas-dev
+  libgraphblas6 libklu1 libldl2 libmetis5 libmongoose2 librbio2 libsliplu1 libspqr2
+  libsuitesparseconfig5 libumfpack5
+The following NEW packages will be installed:
+  libamd2 libbtf1 libcamd2 libccolamd2 libcholmod3 libcolamd2 libcxsparse3 libgraphblas-dev
+  libgraphblas6 libklu1 libldl2 libmetis5 libmongoose2 librbio2 libsliplu1 libspqr2
+  libsuitesparse-dev libsuitesparseconfig5 libumfpack5
+0 upgraded, 19 newly installed, 0 to remove and 49 not upgraded.
+Need to get 22.4 MB of archives.
+After this operation, 169 MB of additional disk space will be used.
+Get:1 http://archive.ubuntu.com/ubuntu jammy/main amd64 libsuitesparseconfig5 amd64 1:5.10.1+dfsg-4build1 [10.4 kB]
+Get:2 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libamd2 amd64 1:5.10.1+dfsg-4build1 [21.6 kB]
+Get:3 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libbtf1 amd64 1:5.10.1+dfsg-4build1 [12.1 kB]
+Get:4 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libcamd2 amd64 1:5.10.1+dfsg-4build1 [23.3 kB]
+Get:5 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libccolamd2 amd64 1:5.10.1+dfsg-4build1 [25.2 kB]
+Get:6 http://archive.ubuntu.com/ubuntu jammy/main amd64 libcolamd2 amd64 1:5.10.1+dfsg-4build1 [18.0 kB]
+Get:7 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libmetis5 amd64 5.1.0.dfsg-7build2 [181 kB]
+Get:8 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libcholmod3 amd64 1:5.10.1+dfsg-4build1 [346 kB]
+Get:9 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libcxsparse3 amd64 1:5.10.1+dfsg-4build1 [70.8 kB]
+Get:10 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libgraphblas6 amd64 6.1.4+dfsg-2 [20.1 MB]
+Get:11 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libgraphblas-dev amd64 6.1.4+dfsg-2 [54.4 kB]
+Get:12 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libklu1 amd64 1:5.10.1+dfsg-4build1 [77.6 kB]
+Get:13 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libldl2 amd64 1:5.10.1+dfsg-4build1 [11.7 kB]
+Get:14 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libmongoose2 amd64 1:5.10.1+dfsg-4build1 [33.5 kB]
+Get:15 http://archive.ubuntu.com/ubuntu jammy/universe amd64 librbio2 amd64 1:5.10.1+dfsg-4build1 [26.6 kB]
+Get:16 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libsliplu1 amd64 1:5.10.1+dfsg-4build1 [37.1 kB]
+Get:17 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libspqr2 amd64 1:5.10.1+dfsg-4build1 [71.6 kB]
+Get:18 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libumfpack5 amd64 1:5.10.1+dfsg-4build1 [250 kB]
+Get:19 http://archive.ubuntu.com/ubuntu jammy/universe amd64 libsuitesparse-dev amd64 1:5.10.1+dfsg-4build1 [1,058 kB]
+Fetched 22.4 MB in 2s (10.6 MB/s)
+Selecting previously unselected package libsuitesparseconfig5:amd64.
+(Reading database ... 123630 files and directories currently installed.)
+Preparing to unpack .../00-libsuitesparseconfig5_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libsuitesparseconfig5:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libamd2:amd64.
+Preparing to unpack .../01-libamd2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libbtf1:amd64.
+Preparing to unpack .../02-libbtf1_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libbtf1:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libcamd2:amd64.
+Preparing to unpack .../03-libcamd2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libcamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libccolamd2:amd64.
+Preparing to unpack .../04-libccolamd2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libccolamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libcolamd2:amd64.
+Preparing to unpack .../05-libcolamd2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libcolamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libmetis5:amd64.
+Preparing to unpack .../06-libmetis5_5.1.0.dfsg-7build2_amd64.deb ...
+Unpacking libmetis5:amd64 (5.1.0.dfsg-7build2) ...
+Selecting previously unselected package libcholmod3:amd64.
+Preparing to unpack .../07-libcholmod3_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libcholmod3:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libcxsparse3:amd64.
+Preparing to unpack .../08-libcxsparse3_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libcxsparse3:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libgraphblas6:amd64.
+Preparing to unpack .../09-libgraphblas6_6.1.4+dfsg-2_amd64.deb ...
+Unpacking libgraphblas6:amd64 (6.1.4+dfsg-2) ...
+Selecting previously unselected package libgraphblas-dev:amd64.
+Preparing to unpack .../10-libgraphblas-dev_6.1.4+dfsg-2_amd64.deb ...
+Unpacking libgraphblas-dev:amd64 (6.1.4+dfsg-2) ...
+Selecting previously unselected package libklu1:amd64.
+Preparing to unpack .../11-libklu1_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libklu1:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libldl2:amd64.
+Preparing to unpack .../12-libldl2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libldl2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libmongoose2:amd64.
+Preparing to unpack .../13-libmongoose2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libmongoose2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package librbio2:amd64.
+Preparing to unpack .../14-librbio2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking librbio2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libsliplu1:amd64.
+Preparing to unpack .../15-libsliplu1_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libsliplu1:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libspqr2:amd64.
+Preparing to unpack .../16-libspqr2_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libspqr2:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libumfpack5:amd64.
+Preparing to unpack .../17-libumfpack5_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libumfpack5:amd64 (1:5.10.1+dfsg-4build1) ...
+Selecting previously unselected package libsuitesparse-dev:amd64.
+Preparing to unpack .../18-libsuitesparse-dev_1%3a5.10.1+dfsg-4build1_amd64.deb ...
+Unpacking libsuitesparse-dev:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libgraphblas6:amd64 (6.1.4+dfsg-2) ...
+Setting up libldl2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libmetis5:amd64 (5.1.0.dfsg-7build2) ...
+Setting up libbtf1:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libgraphblas-dev:amd64 (6.1.4+dfsg-2) ...
+Setting up libcxsparse3:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libsuitesparseconfig5:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up librbio2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libcolamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libsliplu1:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libcamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libmongoose2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libklu1:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libccolamd2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libcholmod3:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libspqr2:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libumfpack5:amd64 (1:5.10.1+dfsg-4build1) ...
+Setting up libsuitesparse-dev:amd64 (1:5.10.1+dfsg-4build1) ...
+Processing triggers for libc-bin (2.35-0ubuntu3.4) ...
+/sbin/ldconfig.real: /usr/local/lib/libtcm_debug.so.1 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libumf.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtcm.so.1 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_0.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbbind_2_5.so.3 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libhwloc.so.15 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_adapter_opencl.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc.so.2 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_loader.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbbmalloc_proxy.so.2 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libur_adapter_level_zero.so.0 is not a symbolic link
+
+/sbin/ldconfig.real: /usr/local/lib/libtbb.so.12 is not a symbolic link
+
+Collecting scikit-sparse
+  Downloading scikit_sparse-0.4.15.tar.gz (214 kB)
+[2K     [90m━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━[0m [32m214.4/214.4 kB[0m [31m4.4 MB/s[0m eta [36m0:00:00[0m
+[?25h  Installing build dependencies ... [?25l[?25hdone
+  Getting requirements to build wheel ... [?25l[?25hdone
+  Preparing metadata (pyproject.toml) ... [?25l[?25hdone
+Requirement already satisfied: numpy>=1.13.3 in /usr/local/lib/python3.10/dist-packages (from scikit-sparse) (1.26.4)
+Requirement already satisfied: scipy>=0.19 in /usr/local/lib/python3.10/dist-packages (from scikit-sparse) (1.13.1)
+Building wheels for collected packages: scikit-sparse
+  Building wheel for scikit-sparse (pyproject.toml) ... [?25l[?25hdone
+  Created wheel for scikit-sparse: filename=scikit_sparse-0.4.15-cp310-cp310-linux_x86_64.whl size=713881 sha256=b91b662aac27540d8219289b4effb869947ad571eb1fcdbe8b6dccdfc72ff5c3
+  Stored in directory: /root/.cache/pip/wheels/0b/da/85/6a2a079785e6ea2e1c2f06d98eb2c74bee93601b6f648b305e
+Successfully built scikit-sparse
+Installing collected packages: scikit-sparse
+Successfully installed scikit-sparse-0.4.15
+
+
+CELL 2 markdown
+**Exercise 1:** Let's plot the sparsity plot of the matrix first.
+
+CELL 3 code
+from scipy.io import mmread
+import scipy as sp
+import matplotlib.pyplot as plt
+import numpy as np
+import time
+
+A = mmread('bcsstk27.mtx')
+A = A.tocsc()
+fig, ax1 = plt.subplots(1, 1)
+ax1.spy(A, markersize=1)
+ax1.set_title('Sparsity pattern of A')
+
+plt.show()
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 4 markdown
+Now let's compute the Cholesky- and LU-factorisations of the matrix $A$:
+
+CELL 5 code
+from sksparse.cholmod import cholesky
+from scipy.sparse.linalg import splu
+import time
+
+# Cholesky
+timeChol = time.thread_time()
+for i in range(0,100):
+  cholesky(A, ordering_method="natural"); # Compute A = LU without any reordering
+timeChol = time.thread_time() - timeChol
+
+# LU
+timeLU = time.thread_time()
+for i in range(0,100):
+  splu(A, "NATURAL"); # Compute A = LU without any reordering
+timeLU = time.thread_time() - timeLU
+
+print('Cholesky (unordered): ' + str(timeChol * 10.) + ' ms')
+print('LU (unordered):       ' + str(timeLU * 10.) + ' ms')
+
+OUTPUT
+Cholesky (unordered): 3.423094120000001 ms
+LU (unordered):       7.519058529999998 ms
+
+
+CELL 6 markdown
+Thus Cholesky-factorisation on symmetric matrices is about twice as fast as LU, as expected.
+
+CELL 7 markdown
+**Exercise 2:** The arrow matrix can be assembled like this:
+
+CELL 8 code
+def CreateArrowMatrix( n ):
+  A = sp.sparse.lil_array((n, n), dtype=np.float64)
+
+  for k in range(0,n):
+    A[0,k] = 1
+    A[k,0] = 1
+    A[k,k] = 1
+
+  A = A.tocsc()
+  return(A)
+
+A = CreateArrowMatrix(100)
+
+fig, ax1 = plt.subplots(1, 1)
+ax1.spy(A, markersize=1)
+ax1.set_title('Sparsity pattern of A')
+plt.show()
+
+OUTPUT
+<Figure size 640x480 with 1 Axes>
+
+CELL 9 markdown
+If we don't perform any reordering, the LU-factors of $A$ experience severe fill-in:
+
+CELL 10 code
+LU1 = splu(A, 'NATURAL'); # Compute A = LU without any reordering
+
+print('nnz(A) = ' + str(A.nnz) + ', nnz(L) = ' + str(LU1.L.nnz) + ', nnlz(U) = ' + str(LU1.U.nnz))
+
+OUTPUT
+nnz(A) = 298, nnz(L) = 5049, nnlz(U) = 5049
+
+
+CELL 11 markdown
+The best reordering is obtained by applying AMD to the matrix $A+A^T$:
+
+CELL 12 code
+LU2 = splu(A, 'MMD_AT_PLUS_A'); # Compute A = LU with MMD_AT_PLUS_A reordering
+
+print('nnz(A) = ' + str(A.nnz) + ', nnz(L) = ' + str(LU2.L.nnz) + ', nnlz(U) = ' + str(LU2.U.nnz))
+
+OUTPUT
+nnz(A) = 298, nnz(L) = 199, nnlz(U) = 199
+
+
+CELL 13 markdown
+**Exercise 3:** We assemble the arrow matrix of size $1000 \times 1000$:
+
+CELL 14 code
+A = CreateArrowMatrix(1000)
+
+CELL 15 code
+from scipy.linalg import lu
+
+# LU (dense)
+timeDense = time.thread_time()
+for i in range(0,10):
+  lu(A.toarray());
+timeDense = time.thread_time() - timeDense
+
+# LU (sparse without reordering)
+timeSpNo = time.thread_time()
+for i in range(0,10):
+  splu(A, 'NATURAL');
+timeSpNo = time.thread_time() - timeSpNo
+
+# LU (sparse with reordering on A+A')
+timeSpRe = time.thread_time()
+for i in range(0,10):
+  splu(A, 'MMD_AT_PLUS_A');
+timeSpRe = time.thread_time() - timeSpRe
+
+print('Dense LU (partial pivoting): ' + str(timeDense * 100.) + ' ms')
+print('Sparse LU (unordered):       ' + str(timeSpNo * 100.) + ' ms')
+print('Sparse LU (A+A'' reordered):   ' + str(timeSpRe * 100.) + ' ms')
+
+OUTPUT
+Dense LU (partial pivoting): 75.03444010000013 ms
+Sparse LU (unordered):       96.76943589999993 ms
+Sparse LU (A+A reordered):   1.5570269000001247 ms
+
+
+CELL 16 markdown
+The sparse LU-factorisation of this sparse matrix with proper reordering achieves a speed-up of almost 50x

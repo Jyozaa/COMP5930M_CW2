@@ -1,0 +1,509 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+1 / 24
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Today
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Numerical modelling of PDEs
+Approximation in space
+Approximation in time
+Nonlinear system
+Solution algorithm
+Summary
+2 / 24
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Differential equations
+A differential equation is a type of equation where the unknown
+being sought is a function u(t) of a free variable t, and the
+equation involves one of the derivatives of u with respect to t.
+Example 1: The differential equation
+du
+dt = cos(t)
+has general solution u(t) = sin(t) + C, where C is any constant.
+To determine C, we need to fix the value of u(t) in at least one
+point, say u(0) = u0. If we fix the value of u(t) at time t = 0 and
+look for a solution for t > 0, we say it is an initial-value problem.
+3 / 24
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Partial differential equations
+A partial differential equation is a type of equation where the
+unknown being sought is a function u(x, t) of two (or more) free
+variables x and t, and the equation involves the partial derivatives
+of u with respect to both x and t.
+Example 1: The partial differential equation
+∂u
+∂t = cos(t)∂u
+∂x
+includes partial derivatives w.r.t to both x and t.
+Typically, we will consider the variable t as time and treat the
+problem as in initial value problem in time i.e. the value of the
+function at time t0, u(x, t0) = u0(x), is a known function.
+4 / 24
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Partial differential equations
+A partial differential equation is a type of equation where the
+unknown being sought is a function u(x, t) of two (or more) free
+variables x and t, and the equation involves the partial derivatives
+of u with respect to both x and t.
+Example 1: The partial differential equation
+∂u
+∂t = cos(t)∂u
+∂x
+includes partial derivatives w.r.t to both x and t.
+We will typically treat x as a variable representing a spatial
+coordinate. For such variables, a natural condition is a boundary
+condition. If x ∈[a, b] then we fix the values of u at the interval
+end-points: u(a, t) = α, u(b, t) = β, for all t > 0.
+5 / 24
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Example: 1d viscous Burger’s Equation
+Find u(x, t) satisfying
+∂u
+∂t + R u ∂u
+∂x
+= ∂2u
+∂x2
+for x ∈(X1, X2) and t > 0,
+with boundary conditions u(X1, t) = u1(t), u(X2, t) = u2(t)
+and initial conditions u(x, 0) = u0(x).
+R > 0 is a known constant
+▶Prototype model for fluid dynamics
+▶Time dependent
+▶Nonlinear convection
+6 / 24
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Behaviour of solutions to Burger’s equation
+Presence of shock fronts in 1-D (for R ≫1):
+https://www.youtube.com/watch?v=FAY_Nla-LYQ
+7 / 24
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Example: Cellular action potential models
+Find u(x, y, t) and v(x, y, t) satisfying
+∂u
+∂t + g(u, v) = ∂2u
+∂x2 + ∂2u
+∂y2 + f (t)
+∂v
+∂t = h(u, v)
+on (x, y) ∈Ω, with u(t) = ub(x, y, t) on the boundary ∂Ω.
+Initial conditions u(x, y, 0) and v(x, y, 0) also need to be specified.
+▶The function u(x, y, t) describes the transmembrane potential
+across the cell membranes (e.g. nervous system or the heart)
+▶The function v(x, y, t) describes the opening/closing of ionic
+channels that regulate the cell membranes
+▶The functions g, h are nonlinear in u, v. The function f (t)
+models external stimulation by electrical impulse.
+8 / 24
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Behaviour of solutions to action potential models
+Nonlinear dynamics exhibiting chaotic behaviour:
+https://www.youtube.com/watch?v=S9lHkUCImcs
+9 / 24
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Example: Navier-Stokes Equations
+Find fluid velocity u(x, t) and density ρ(x, t) satisfying
+∂u
+∂t + u · ∇u + ∇p
+=
+1
+Re ∇·∇u
+∂ρ
+∂t + ∇·(ρu)
+=
+0
+on x ∈Ωwith appropriate boundary and initial conditions.
+▶Fundamental model for fluid dynamics at the continuum level
+▶Diffusive term
+1
+Re ∇·∇u dominates when Re is small
+▶Nonlinear convection term u · ∇u creates complex nonlinear
+phenomena (turbulence etc.)
+▶Equation ∂ρ
+∂t + ∇·(ρu) = 0 enforces mass conservation of fluid
+10 / 24
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Example PDEs
+Behaviour of solutions to Navier-Stokes equations
+Complex instabilities can arise even in simple cases:
+https://www.youtube.com/watch?v=Nh1dX7MrukA
+11 / 24
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Numerical modelling of PDEs
+Numerical modelling approach
+The method of lines:
+1. Approximation in space only
+▶Semi-discrete system of ordinary differential equations (ODEs)
+U′(t) = F(U(t))
+2. Approximation in time
+▶Fully discrete (nonlinear) system, e.g.
+Uk+1 = Uk + ∆tF(Uk+1)
+3. Discrete solution algorithm for Uk+1 at each step
+▶Numerical solution
+12 / 24
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+Approximations in 1d: Finite Difference Methods
+Define a grid (mesh) for the spatial domain x
+For FDM approximations define a uniform spacing h
+xi = X1 + (i −1)h,
+i = 1, 2, ..., n
+At point (node) i approximate all spatial terms of the PDE
+Notation: u(xi, t) ≡ui(t),
+u(xi, tk) ≡uk
+i ,
+∂u
+∂t ≡˙u
+13 / 24
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+Spatial approximation: FDM
+Some standard difference approximations
+∂u
+∂x (xi) ≈ui −ui−1
+h
+(upwind difference, 1st order)
+∂u
+∂x (xi) ≈ui+1 −ui−1
+2h
+(central difference, 1st order)
+∂2u
+∂x2 (xi) ≈ui+1 −2ui + ui−1
+h2
+(central difference, 2nd order)
+We say a FDM is accurate of order p if the truncation error of the
+approximation is O(hp+1). Thus the higher the order, the better.
+14 / 24
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+Spatial approximation: FDM
+Some standard difference approximations
+∂u
+∂x (xi) ≈ui+1 −ui
+h
+(downwind difference, 1st order)
+∂u
+∂x (xi) ≈ui+1 −ui−1
+2h
+(central difference, 1st order)
+∂2u
+∂x2 (xi) ≈ui+1 −2ui + ui−1
+h2
+(central difference, 2nd order)
+Many other variants are possible, also of higher orders.
+15 / 24
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+Note on local vs. global approximation errors
+▶For the upwind difference approximation, the truncation
+error is
+
+∂u
+∂x (xi) −ui+1 −ui
+h
+ = O(h2),
+thus the method is first-order accurate.
+▶However, if we solve the PDE in the interval (0, T) the total
+number of time-steps required is T/h = O(h−1)
+▶The numerical errors accumulate in each time-step, thus the
+global error at the end is:
+|uexact(T) −uapprox(tT)| = O(h) = C(T)h
+and the constant can behave like C(T) ∼exp(T)
+16 / 24
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+FDM for 1d Burger’s Equation
+At node i of the grid, the equation is:
+∂u
+∂t (xi) + R u(xi) ∂u
+∂x (xi)
+=
+∂2u
+∂x2 (xi)
+Semi-discrete form:
+˙ui + R ui
+ui −ui−1
+h
+
+=
+ui+1 −2ui + ui−1
+h2
+▶Semi-discrete ODE system defined for i = 2, 3, ..., n −1
+▶Upwind/downwind approximation for ∂u
+∂x chosen depending on
+the direction in which the shock wave travels
+17 / 24
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in space
+Options for nonlinear terms
+There are usually alternatives, eg. u ∂u
+∂x ≡
+1
+2
+∂(u2)
+∂x
+u ∂u
+∂x (xi)
+≈
+ui
+ui −ui−1
+h
+
+1
+2
+∂u2
+∂x (xi)
+≈
+1
+2
+ 
+u2
+i −u2
+i−1
+h
+!
+=
+1
+2 (ui + ui−1)
+ui −ui−1
+h
+
+▶Will lead to differences in Jacobian terms and numerics
+▶Both are consistent and formally of equal accuracy
+18 / 24
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in time
+Approximating in time
+The continuous problem is reduced to a semi-discrete
+system of ODEs for u(t):
+˙u = f (u)
+Initial-value problem: We start from a given u0 and find a
+formula that computes uk+1 given uk, for k = 1, 2, 3, . . .. Here k is
+the time index, i.e. the solution at time tk is uk.
+This procedure is called time-stepping or time-integration. Unlike
+the spatial variable, we do not need to solve all the unknowns at
+once but proceed one time-step at a time.
+19 / 24
+
+
+PAGE 20
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in time
+Approximating in time
+The continuous problem is reduced to a semi-discrete
+system of ODEs for u(t):
+˙u = f(u)
+▶Explicit Euler
+uk+1 −uk
+∆t
+= f(uk)
+No actual equation to solve (very efficient), but typically
+result is unstable unless ∆t ≪1...
+▶Implicit Euler
+uk+1 −uk
+∆t
+= f(uk+1)
+Fully nonlinear equation for uk+1 to solve, but usually can
+take larger time steps ∆t.
+20 / 24
+
+
+PAGE 21
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in time
+Approximating in time
+The continuous problem is reduced to a semi-discrete
+system of ODEs for u(t):
+˙u = f(u)
+▶Explicit Euler
+uk+1 −uk
+∆t
+= f(uk)
+No actual equation to solve (very efficient), but typically
+result is unstable unless ∆t ≪1...
+▶Implicit Euler
+uk+1 −uk
+∆t
+= f(uk+1)
+Fully nonlinear equation for uk+1 to solve, but usually can
+take larger time steps ∆t.
+20 / 24
+
+
+PAGE 22
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Approximation in time
+1d Burger’s Equation
+Use Implicit Euler. At node i of the grid:
+uk+1
+i
+−uk
+i
+∆t
++ R uk+1
+i
+uk+1
+i
+−uk+1
+i−1
+h
+=
+uk+1
+i+1 −2uk+1
+i
++ uk+1
+i−1
+h2
+▶Fully discrete nonlinear system for the
+unknown uk+1
+i
+, i = 2, ..., n −1
+▶The equations are coupled to the neighbouring nodes
+through the FDM approximation
+21 / 24
+
+
+PAGE 23
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Nonlinear system
+Nonlinear system structure
+Equations are formed at each internal node i = 2, ..., n −1
+▶At node i −1
+Fi−1(uk+1
+i−2 , uk+1
+i−1 , uk+1
+i
+) = 0
+▶At node i
+Fi(uk+1
+i−1 , uk+1
+i
+, uk+1
+i+1 ) = 0
+▶At node i + 1
+Fi+1(uk+1
+i
+, uk+1
+i+1 , uk+1
+i+2 ) = 0
+Each equation depends only on local, neighbouring information
+22 / 24
+
+
+PAGE 24
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Solution algorithm
+Time-stepping approach
+▶Initial conditions are specified at t = t0 as u = U(x, t0)
+▶Sets the discrete solution u0
+i
+= U(xi, t0)
+▶For each time step k = 0, 1, 2, ...
+we solve a nonlinear system to find uk+1:
+▶F(uk+1, uk) = 0
+▶Advances uk
+i to uk+1
+i
+, i = 2, 3, ..., n −1
+23 / 24
+
+
+PAGE 25
+COMP5930M Scientific Computation
+Unit 13: Nonlinear Partial Differential Equations (PDEs) in 1D
+Summary
+Summary
+▶Nonlinear PDEs can exhibit complex spatiotemporal dynamics
+▶The method of lines for numerically approximating PDEs
+▶Separate approximations in space and time
+▶Approximation in space: Finite difference method
+▶Approximation in time: Implicit Euler’s method
+▶The final discrete system can be solved with
+Newton’s method at each timestep
+24 / 24

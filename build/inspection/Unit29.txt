@@ -1,0 +1,45 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 29: Preconditioners for iterative methods
+COMP5930M Scientific Computation
+Unit 29: Preconditioners for CG in Python
+1 / 4
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 29: Preconditioners for iterative methods
+Today
+Unit 29: Preconditioners for iterative methods
+Python implementations
+2 / 4
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 29: Preconditioners for iterative methods
+Python implementations
+Preconditioning iterative methods in SciPy
+▶SciPy implements sparse ILU preconditioners
+▶This is a wrapper to the powerful SuperLU library
+(https://portal.nersc.gov/project/sparse/superlu/)
+▶This SPILU method is slightly more advanced method
+combines a dual dropping strategy with numerical pivoting
+3 / 4
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 29: Preconditioners for iterative methods
+Python implementations
+Using SciPy for preconditioned CG
+import scipy.sparse.linalg as sp
+▶ILU = sp.spilu(A,droptol)
+computes the numerical factorisation with droptol
+▶Mp = sp.LinearOperator((A.shape[0],A.shape[1]),
+ILU.solve)
+defines a LinearOperator to solve the preconditioner Mz = r
+▶sp.cg(A, b, M=Mp)
+calls PCG with the preconditioner LinearOperator Mp
+4 / 4

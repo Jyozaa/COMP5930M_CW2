@@ -1,0 +1,410 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+1 / 16
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Today
+Unit 30: The Inexact Newton-Krylov Algorithm
+Iterative linear algebra
+Convergence
+Inexact Newton-Krylov
+Summary
+Case studies
+Porous medium equation
+Final efficiency
+Exam
+2 / 16
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Iterative linear algebra
+Newton’s method + iterative linear solver
+▶We now have 2 levels of iteration
+▶An outer iteration for the nonlinear system:
+Newton’s Method
+▶An inner iteration for the linear system
+at each nonlinear step:
+Preconditioned Krylov-subspace iterations
+▶It is important to consider the effect of
+approximate solution of the (inner) linear system
+on the (outer) nonlinear system solution
+3 / 16
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Convergence control
+▶Iterative solution of the linear system is approximate
+▶We monitor the residual norm Ri = ||ri||
+▶The Newton iteration is also approximate
+▶We monitor the nonlinear function norm Fk = ||F(Uk)||
+▶While Fk is large we do not require Ri to
+be completely converged
+▶We require sufficient accuracy
+▶We do not have this flexibility with direct solution
+4 / 16
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Inexact Newton method
+Exact Newton iteration: find δk s.t.
+J(xk)δk
+=
+−F(xk)
+xk+1
+=
+xk + αδk
+where α > 0 is found through a line-search procedure
+Inexact Newton iteration: for given 0 ≤ηk < 1, find δk s.t.
+∥J(xk)δk + F(xk)∥
+≤
+ηk∥F(xk)∥
+xk+1
+=
+xk + δk
+5 / 16
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Inexact Newton method
+Exact Newton iteration: find δk s.t.
+J(xk)δk
+=
+−F(xk)
+xk+1
+=
+xk + αδk
+where α > 0 is found through a line-search procedure
+Inexact Newton iteration: for given 0 ≤ηk < 1, find δk s.t.
+∥J(xk)δk + F(xk)∥
+≤
+ηk∥F(xk)∥
+xk+1
+=
+xk + δk
+5 / 16
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Inexact Newton method
+Exact Newton iteration: find δk s.t.
+J(xk)δk
+=
+−F(xk)
+xk+1
+=
+xk + αδk
+where α > 0 is found through a line-search procedure
+Inexact Newton iteration: for given 0 ≤ηk < 1, find δk s.t.
+∥rk∥
+≤
+ηk∥F(xk)∥
+(linear residual)
+xk+1
+=
+xk + δk
+Theorem: With some mild assumptions, the inexact Newton
+iteration converges linearly. If ηk →0, convergence is superlinear.
+6 / 16
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Inexact Newton method
+Exact Newton iteration: find δk s.t.
+J(xk)δk
+=
+−F(xk)
+xk+1
+=
+xk + αδk
+where α > 0 is found through a line-search procedure
+Inexact Newton iteration: for given 0 ≤ηk < 1, find δk s.t.
+∥rk∥
+≤
+ηk∥F(xk)∥
+(linear residual)
+xk+1
+=
+xk + δk
+Theorem: With some mild assumptions, the inexact Newton
+iteration converges linearly. If ηk →0, convergence is superlinear.
+6 / 16
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Implementation
+At inexact Newton iteration step k, the linear system is solved to
+the tolerance ∥rk∥≤ηk∥F(xk)∥using iterative linear solvers.
+Standard choices of ηk:
+▶Eisenstat-Walker: ηk = C
+∥F(xk)∥2
+∥F(xk−1)∥2 , where 0 < C ≤1
+▶Kelley:
+ηk = min
+
+ηmax, max
+
+ηsafe
+k
+, C ∥F(xk)∥2
+∥F(xk−1)∥2
+
+where ηmax < 1 and ηsafe
+k
+is chosen to ensure that the ηk do
+not approach 0 too rapidly
+(for details, see Kelley CT. Solving nonlinear equations with Newton’s method. SIAM, 2003)
+7 / 16
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Convergence
+Implementation
+At inexact Newton iteration step k, the linear system is solved to
+the tolerance ∥rk∥≤ηk∥F(xk)∥using iterative linear solvers.
+Standard choices of ηk:
+▶Eisenstat-Walker: ηk = C
+∥F(xk)∥2
+∥F(xk−1)∥2 , where 0 < C ≤1
+▶Kelley:
+ηk = min
+
+ηmax, max
+
+ηsafe
+k
+, C ∥F(xk)∥2
+∥F(xk−1)∥2
+
+where ηmax < 1 and ηsafe
+k
+is chosen to ensure that the ηk do
+not approach 0 too rapidly
+(for details, see Kelley CT. Solving nonlinear equations with Newton’s method. SIAM, 2003)
+7 / 16
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Inexact Newton-Krylov
+The Inexact Newton-Krylov Algorithm
+▶k = 0
+▶Specify or compute U0
+▶Compute F0 = F(U0)
+▶While |Fk| > Tol
+▶Compute Jk = J(Uk)
+▶Assemble preconditioner matrix Mk
+▶Solve Jkδk = −Fk to tolerance tol = ηk∥Fk∥using
+Krylov-subspace iterative method and preconditioner Mk
+▶Update Uk+1 = Uk + δk
+▶Compute Fk+1 = F(Uk+1)
+▶k = k + 1
+8 / 16
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Inexact Newton-Krylov
+Convergence of residuals: exact vs. inexact Newton
+Tardieu N and Cheignon E. A Newton-Krylov method for solid mechanics. Eur J Comput Mech 21(3-6), 2012.
+9 / 16
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Summary
+Summary
+The combination of:
+▶Newton’s method;
+▶inexact solution of the linear system;
+▶preconditioned Krylov-subspace iterative techniques;
+▶matrix-permutation algorithms;
+▶approximate matrix factoring algorithms;
+enables the efficient solution of very large, sparse,
+highly-nonlinear systems
+10 / 16
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Case studies
+Case study: Porous-medium equation
+u(x, y) represents concentration of some property
+∂
+∂x
+
+g(u)∂u
+∂x
+
++ ∂
+∂y
+
+g(u)∂u
+∂y
+
+= 0
+where
+g(u) = 1 +
+∂u
+∂x
+2
++
+∂u
+∂y
+2
+Defined on a spatial region Ωwith boundary conditions
+u = U1(x, y) on boundary ∂Ω
+11 / 16
+
+
+PAGE 15
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Case studies
+Spatial approximation
+▶A linear triangular finite element method is used
+(equivalent to FDM in 1-D)
+▶The resulting Jacobian is sparse
+and symmetric positive definite
+and can be approximated analytically
+12 / 16
+
+
+PAGE 16
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Case studies
+Numerical method
+▶A Newton-Krylov solution strategy
+▶Preconditioned Conjugate Gradient iterations
+for the Jacobian system
+▶A state-of-the-art multigrid preconditioner1
+was tested for the CG iterations
+1Recall idea of using multiple levels of discrete grids to find initial
+conditions, can also be used here to generate efficient preconditioners
+13 / 16
+
+
+PAGE 17
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Case studies
+Timing results
+Equations
+Newton
+Sparse direct
+CG iterations
+N
+iterations
+Time (s)
+Time (s)
+92
+10
+0.9
+0.1
+172
+12
+21.6
+0.6
+332
+13
+382.6
+2.7
+652
+15
+-
+12.7
+1292
+17
+-
+57.1
+2572
+19
+-
+261.6
+14 / 16
+
+
+PAGE 18
+COMP5930M Scientific Computation
+Unit 30: The Inexact Newton-Krylov Algorithm
+Final efficiency
+Efficiency
+Dense
+Sparse (nnz = Cn)
+Function
+Algorithmic
+Function
+Algorithmic
+calls
+complexity
+calls
+complexity
+Evaluate J
+n
+O(n2)
+k ≪n
+O(n)
+Solve Jδ = −F
+1
+O(n3)
+1
+O(n) ←O(n2)
+Update xk+1
+2-3
+O(n)
+2-3
+O(n)
+The final algorithmic cost is problem dependent but can be driven
+down towards O(n) for large, sparse systems through the combined
+use of good numerical algorithms and good computer science.
+The end.
+15 / 16
+
+
+PAGE 19
+COMP5930M Scientific Computation
+Exam
+Final exam
+▶January 15, 2027 from 14:00-16:00
+▶Room will be announced later this month
+▶Be at the location 30 minutes before the start time
+▶Bring your student ID
+▶Closed-book 2-hour written exam
+▶Three questions, a mix of short computational questions and
+multiple-choice questions
+▶Calculators allowed: Casio FX-82, Casio FX-83, Casio FX-85,
+Casio-FX991
+16 / 16

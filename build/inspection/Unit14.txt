@@ -1,0 +1,247 @@
+
+PAGE 1
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+1 / 14
+
+
+PAGE 2
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+Today
+Unit 14: One-dimensional PDE example in Python
+The Fisher Equation
+The Method-of-Lines
+Approximation in space
+Approximation in time
+Discrete system
+Numerical solution
+The Jacobian
+Algorithm
+Numerical solution
+Time stepping algorithm
+Solution algorithm on a time step
+Implementation of the nonlinear system
+2 / 14
+
+
+PAGE 3
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Fisher Equation
+The Fisher Equation
+Find u(x, t) satisfying
+∂u
+∂t
+= u ∂2u
+∂x2 + u (1 −u)
+for x ∈(X1, X2) and t > 0, with suitable initial and boundary
+conditions.
+▶A nonlinear reaction-diffusion equation
+▶Note that u(x, t) ≡0 and u(x, t) ≡1 are solutions
+(fixed points) if we ignore boundary conditions
+3 / 14
+
+
+PAGE 4
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Fisher Equation
+Physical meaning
+▶One of many ecological population models
+▶u(x, t) represents a population density (0 ≤u ≤1)
+▶Physical processes captured are redistribution/birth/death
+within a homogeneous population
+▶We require 0 ≤u ≤1 for all x and t
+4 / 14
+
+
+PAGE 5
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Method-of-Lines
+Method-of-Lines approach
+▶Approximate in space
+▶Semi-discrete system
+▶Approximate in time
+▶Fully discrete system
+▶Discrete solution algorithm
+▶Numerical solution
+5 / 14
+
+
+PAGE 6
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Method-of-Lines
+Spatial approximation
+Define a uniformly spaced grid
+xi = X1 + (i −1)h,
+i = 1, 2, ..., n
+where h = X2−X1
+n−1
+Approximate ∂2u
+∂x2 with the FD stencil
+∂2u
+∂x2 (xi)
+≈
+u(xi+1) −2u(xi) + u(xi−1)
+h2
+6 / 14
+
+
+PAGE 7
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Method-of-Lines
+Approximation in time
+Implicit Euler approximation for du
+dt = f (t, u)
+uk+1 −uk
+∆t
+= f (uk+1)
+7 / 14
+
+
+PAGE 8
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Method-of-Lines
+The discrete model
+On a grid of m nodes with grid size h and time step ∆t the
+nonlinear equation at node i, Fi = 0, can be written as
+Fi
+=
+uk+1
+i
+−uk
+i
+∆t
+−uk+1
+i
+uk+1
+i+1 −2uk+1
+i
++ uk+1
+i−1
+h2
+−uk+1
+i
+
+1 −uk+1
+i
+
+=
+0
+where uk+1
+i
+≡u(xi, tk+1)
+Our n = m −2 unknowns U = {uk+1
+i
+, i = 2, 3, ..., m −1}
+8 / 14
+
+
+PAGE 9
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+The Method-of-Lines
+Discrete system structure
+9 / 14
+
+
+PAGE 10
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+Numerical solution
+Analytical Jacobian
+We can calculate analytically all the elements of row i:
+∂Fi
+∂Ui −1
+=
+−Ui
+h2
+∂Fi
+∂Ui
+=
+1
+∆t −Ui+1 −4Ui + Ui−1
+h2
+−1 + 2Ui
+∂Fi
+∂Ui+1
+=
+−Ui
+h2
+∂Fi
+∂Uj
+=
+0, for all |j −i| > 1
+10 / 14
+
+
+PAGE 11
+COMP5930M Scientific Computation
+Unit 14: One-dimensional PDE example in Python
+Algorithm
+Numerical solution algorithm
+11 / 14
+
+
+PAGE 12
+COMP5930M Scientific Computation
+Numerical solution
+Time stepping algorithm
+Time-stepping
+▶The overall algorithm evolves the solution in time
+▶At each time-step a nonlinear system is solved
+# Initial and boundary conditions
+uOld = initialData( m )
+# Time stepping loop
+for k in range( 0, nTimeSteps ):
+# Use previous time step as the Newton initial guess
+u0 = uOld[1:n+1]
+# Call the Newton solver
+u = myNewtonSysLS("fisherFDM", "fdJacobian", u0, 1e-6, 10, uOld, dt, h)
+# Update the previous time step
+uOld[1:n+1] = u[0:n]
+▶Initial guess for Uk+1 at each step is Uk
+12 / 14
+
+
+PAGE 13
+COMP5930M Scientific Computation
+Numerical solution
+Solution algorithm on a time step
+Components of the nonlinear algorithm
+▶The main time-stepping loop: fisherModel
+▶The Newton algorithm: myNewtonSys
+▶Define the initial condition: initialData
+▶Define the discrete nonlinear system: fisherFDM
+▶Build the Jacobian matrix: fdJacobian
+13 / 14
+
+
+PAGE 14
+COMP5930M Scientific Computation
+Numerical solution
+Implementation of the nonlinear system
+Implementation of the FDM
+▶The nonlinear system is a set of n = m −2 equations
+▶Boundary conditions explicitly taken into account
+def fisherFDM( u, uOld, dt, h ):
+m = uOld.size
+f = np.zeros( (m, 1), dtype=np.float64 )
+# Boundary condition at the left boundary is:
+u(a) - alpha = 0
+f[0] = u[0] - alpha
+# Difference equations at each internal node
+for i in range(1,m-1):
+f[i] = (u[i]-uOld[i])/dt - u[i]*(u[i+1]-2*u[i]+u[i-1])/h**2 - u[i]*(1-u[i])
+# Boundary condition at the right boundary is:
+u(b) - beta = 0
+f[m-1] = u[m-1] - beta
+return f
+14 / 14
